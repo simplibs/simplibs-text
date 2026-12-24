@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
@@ -7,8 +8,7 @@ from simplibs.text.logic.replace import map_lines
 SAMPLES = ['a\nb', 'X', '']
 
 
-def test_map_lines_contract(subtests) -> None:
-    """Verify the execution and construction contract of the MapLines action."""
+def test_map_lines_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         MapLines(func=str.upper),
@@ -25,7 +25,6 @@ def test_map_lines_contract(subtests) -> None:
 
 
 def test_map_lines_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = MapLines(func=str.upper)
 
     for text in SAMPLES:
@@ -33,7 +32,6 @@ def test_map_lines_gives_what_the_function_gives() -> None:
 
 
 def test_map_lines_the_function_is_called_for_every_line() -> None:
-    """The configured function is the one the action uses."""
     seen: list[str] = []
 
     def remember(line: str) -> str:

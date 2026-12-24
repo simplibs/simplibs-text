@@ -1,7 +1,7 @@
 from simplibs.validate import validate_call
 # Outers
 from ...annotations import Pattern
-from .._common.helpers import compile_pattern
+from .._commons import compile_pattern
 # Inners
 from ._helpers import cut_spans, normalize_spans
 

@@ -1,4 +1,5 @@
-from .is_mark import is_mark
+from .convert_lines import convert_lines
+from .extract_words import extract_words
 from .starts_new_word import starts_new_word
 
 
@@ -6,16 +7,17 @@ _DESIGN_NOTES = """
 # Case Internal Helpers Sub-Package
 
 ## Purpose
-Low-level helper functions used by `split_words`.
+Helpers of `split_words` and of the four case conversions.
 
 ## Internal Components Registry
 
-| Component         | Type     | Description                                                       |
-| :---------------- | :------- | :---------------------------------------------------------------- |
-| `is_mark`         | Function | Tells a combining mark (accent, vowel sign) from a letter.        |
+| Component | Type | Description |
+| :-------- | :--- | :---------- |
+| `convert_lines` | Function | Rewrites each line as one identifier built from its words. |
+| `extract_words` | Function | Walks through a text and collects its words. |
 | `starts_new_word` | Function | Decides whether a word begins inside a run of letters and digits. |
 
 ## Layering
-`_helpers` knows nothing of `split_words`; `_conversion` builds on it.
-`starts_new_word` builds on `is_mark`.
+`starts_new_word` <- `extract_words` <- `convert_lines`. Nothing here imports the
+functions above the folder.
 """

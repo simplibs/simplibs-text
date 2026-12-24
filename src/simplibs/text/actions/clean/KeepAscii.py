@@ -7,6 +7,7 @@ KeepAscii = create_action(
     keep_ascii,
     main_param="text",
     class_name="KeepAscii",
+    use_logging=False,
 )
 """Action wrapping `keep_ascii` — keeps only the ASCII characters."""
 

@@ -25,6 +25,7 @@ non-ASCII), as opposed to `remove`, which works with matches, lines and whitespa
 | `remove_punctuation`      | Function | Removes punctuation characters.                               |
 | `remove_symbols`          | Function | Removes symbol characters.                                    |
 | `replace_punctuation`     | Function | Replaces every punctuation character with a text.             |
+| `_helpers`                | Folder   | Tests of single characters and their constants.              |
 
 ## Layering & Design
 - Decisions about characters are taken from the Unicode database, not from hand-made lists.

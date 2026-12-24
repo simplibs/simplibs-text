@@ -7,6 +7,7 @@ ToSnakeCase = create_action(
     to_snake_case,
     main_param="text",
     class_name="ToSnakeCase",
+    use_logging=False,
 )
 """Action wrapping `to_snake_case` — writes every line in `snake_case`."""
 

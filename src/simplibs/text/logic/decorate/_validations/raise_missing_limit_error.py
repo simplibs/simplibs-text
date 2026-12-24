@@ -7,7 +7,7 @@ def raise_missing_limit_error() -> NoReturn:
 
     # 1. Raise structured ParamError wrapping a ValueError
     raise ParamError(
-        error_name="TEXT_TRUNCATE_LIMIT_MISSING",
+        error_name="TEXT_TRUNCATE_LIMIT_MISSING_ERROR",
         label="max_lines / max_chars",
         value=None,
         problem=(

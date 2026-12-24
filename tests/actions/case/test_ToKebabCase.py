@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import ToKebabCase
@@ -6,8 +7,7 @@ from simplibs.text.logic.case import to_kebab_case
 SAMPLES = ['myVarName', 'my var', '']
 
 
-def test_to_kebab_case_contract(subtests) -> None:
-    """Verify the execution and construction contract of the ToKebabCase action."""
+def test_to_kebab_case_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         ToKebabCase(),
@@ -22,7 +22,6 @@ def test_to_kebab_case_contract(subtests) -> None:
 
 
 def test_to_kebab_case_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = ToKebabCase()
 
     for text in SAMPLES:

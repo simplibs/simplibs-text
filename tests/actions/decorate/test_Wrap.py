@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import Wrap
@@ -6,8 +7,7 @@ from simplibs.text.logic.decorate import wrap
 SAMPLES = ['aaa bbb ccc', 'short', '']
 
 
-def test_wrap_contract(subtests) -> None:
-    """Verify the execution and construction contract of the Wrap action."""
+def test_wrap_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         Wrap(width=5),
@@ -24,7 +24,6 @@ def test_wrap_contract(subtests) -> None:
 
 
 def test_wrap_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = Wrap(width=5)
 
     for text in SAMPLES:

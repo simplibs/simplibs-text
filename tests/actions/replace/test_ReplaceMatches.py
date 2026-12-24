@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import ReplaceMatches
@@ -6,8 +7,7 @@ from simplibs.text.logic.replace import replace_matches
 SAMPLES = ['aaa', 'xyz', 'a.a']
 
 
-def test_replace_matches_contract(subtests) -> None:
-    """Verify the execution and construction contract of the ReplaceMatches action."""
+def test_replace_matches_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         ReplaceMatches(pattern="a", replacement="b"),
@@ -24,7 +24,6 @@ def test_replace_matches_contract(subtests) -> None:
 
 
 def test_replace_matches_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = ReplaceMatches(pattern="a", replacement="b")
 
     for text in SAMPLES:

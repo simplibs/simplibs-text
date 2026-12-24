@@ -74,8 +74,8 @@ numbers. The opposite of [`remove_matches`](README_TEXT_REMOVE.md#remove_matches
 
 **Raises:**
 
-* `ParamError` (`TEXT_PATTERN_COMPILE_FAILED`): The pattern or the flags cannot be compiled.
-* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT`): `flags` were given with a compiled pattern.
+* `ParamError` (`TEXT_PATTERN_COMPILE_ERROR`): The pattern or the flags cannot be compiled.
+* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`): `flags` were given with a compiled pattern.
 
 **Example usage:**
 
@@ -93,9 +93,20 @@ keep_matches("ab", re.compile(r"a*"))                             # -> 'a'     t
 
 ```python
 @validate_call
-def keep_matches(text: str, pattern: Pattern, *, flags: int = 0, separator: str = "\n") -> str:
-    compiled = compile_pattern(pattern, flags)        # one door for every kind of pattern
-    found = [m.group(0) for m in compiled.finditer(text) if m.end() > m.start()]    # empty matches carry nothing
+def keep_matches(
+    text: str,
+    pattern: Pattern,
+    *,
+    flags: int = 0,
+    separator: str = "\n",
+) -> str:
+    # 1. One compiled pattern whatever form came in
+    compiled = compile_pattern(pattern, flags)
+
+    # 2. Every match with some content — empty matches carry nothing to keep
+    found = [match.group(0) for match in compiled.finditer(text) if match.end() > match.start()]
+
+    # 3. Only the matches, one after another
     return separator.join(found)
 ```
 
@@ -126,8 +137,8 @@ Keeps only the lines that contain a match of a pattern — whole lines. `keep_li
 
 **Raises:**
 
-* `ParamError` (`TEXT_PATTERN_COMPILE_FAILED`): The pattern or the flags cannot be compiled.
-* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT`): `flags` were given with a compiled pattern.
+* `ParamError` (`TEXT_PATTERN_COMPILE_ERROR`): The pattern or the flags cannot be compiled.
+* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`): `flags` were given with a compiled pattern.
 
 **Example usage:**
 
@@ -145,12 +156,23 @@ remove_lines_matching("a\nb\nc\n", "b")                           # -> 'a\nc\n'
 
 ```python
 @validate_call
-def keep_lines_matching(text: str, pattern: Pattern, *, flags: int = 0) -> str:
+def keep_lines_matching(
+    text: str,
+    pattern: Pattern,
+    *,
+    flags: int = 0,
+) -> str:
+    # 1. One compiled pattern whatever form came in
     compiled = compile_pattern(pattern, flags)
+
+    # 2. Keep the lines with a match
     lines, has_end = split_lines(text)
     kept = [line for line in lines if compiled.search(line)]
+
+    # 3. Every line kept — the very same text back
     if len(kept) == len(lines):
-        return text                                   # every line kept — the very same text back
+        return text
+
     return join_lines(kept, has_end)
 ```
 
@@ -181,7 +203,7 @@ line is 1 and **both ends are included**.
 
 **Raises:**
 
-* `ParamError` (`TEXT_LINE_RANGE_INVALID`): `end` is lower than `start`.
+* `ParamError` (`TEXT_LINE_RANGE_INVALID_ERROR`): `end` is lower than `start`.
 
 **Example usage:**
 
@@ -192,18 +214,25 @@ keep_line_range("1\n2\n3\n", 2, 2)           # -> '2\n'          one line
 keep_line_range("1\n2\n3", 1, 2)             # -> '1\n2'         the text had no final newline, the result has none
 keep_line_range("1\n2\n3\n", 2, 99)          # -> '2\n3\n'       an end past the last line is the same as end=None
 keep_line_range("1\n2\n3\n", 5)              # -> ''             a start past the last line gives an empty text
-keep_line_range("1\n2\n3\n", 3, 2)           # raises ParamError (TEXT_LINE_RANGE_INVALID)
+keep_line_range("1\n2\n3\n", 3, 2)           # -> raises: ParamError (TEXT_LINE_RANGE_INVALID_ERROR)
 ```
 
 **Under the hood:**
 
 ```python
 @validate_call
-def keep_line_range(text: str, start: LineNumber = 1, end: LineNumber | None = None) -> str:
+def keep_line_range(
+    text: str,
+    start: LineNumber = 1,
+    end: LineNumber | None = None,
+) -> str:
+    # 1. A backwards range is a mistake, not an empty selection
     if end is not None and end < start:
-        raise_invalid_line_range_error(start, end)    # a backwards range is a mistake, not an empty selection
+        raise_invalid_line_range_error(start, end)
+
+    # 2. Cut the range out; both ends are included, lines are counted from 1
     lines, has_end = split_lines(text)
-    return join_lines(lines[start - 1:end], has_end)  # lines are counted from 1, both ends are included
+    return join_lines(lines[start - 1:end], has_end)
 ```
 
 A range that reaches **past the text** is not an error: a file may simply be shorter than the caller
@@ -236,8 +265,8 @@ Keeps only the parts of a text between a start marker and an end marker — ever
 
 **Raises:**
 
-* `ParamError` (`TEXT_PATTERN_COMPILE_FAILED`): A marker or the flags cannot be compiled.
-* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT`): `flags` were given with a compiled pattern.
+* `ParamError` (`TEXT_PATTERN_COMPILE_ERROR`): A marker or the flags cannot be compiled.
+* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`): `flags` were given with a compiled pattern.
 
 **Example usage:**
 
@@ -259,31 +288,45 @@ keep_between("a (b) c", "(", ")", include_markers=False)                        
 
 keep_between("#region\nx\n", "#region", "#endregion")      # -> ''    a start without an end is not a part
 keep_between("S1 S2 E", "S", "E")                          # -> 'S1 S2 E'   the first start marker wins; the part runs to the first end marker after it
-keep_between("a", "a", re.compile("b"), flags=re.I)        # raises ParamError (TEXT_PATTERN_FLAGS_CONFLICT)
+keep_between("a", "a", re.compile("b"), flags=re.I)        # -> raises: ParamError (TEXT_PATTERN_FLAGS_CONFLICT_ERROR)
 ```
 
 **Under the hood:**
 
 ```python
 @validate_call
-def keep_between(text: str, start: Pattern, end: Pattern, *, include_markers: bool = True,
-                 flags: int = 0, separator: str = "\n") -> str:
+def keep_between(
+    text: str,
+    start: Pattern,
+    end: Pattern,
+    *,
+    include_markers: bool = True,
+    flags: int = 0,
+    separator: str = "\n",
+) -> str:
+    # 1. Both markers compiled the same way as any other pattern
     start_pattern = compile_pattern(start, flags)
     end_pattern = compile_pattern(end, flags)
 
-    parts, position = [], 0
+    # 2. Walk through the text: a start marker, then the first end marker after it
+    parts: list[str] = []
+    position = 0
     while position <= len(text):
         opening = start_pattern.search(text, position)
         if opening is None:
             break
-        closing = end_pattern.search(text, opening.end())     # the first end marker AFTER the start marker
+        closing = end_pattern.search(text, opening.end())
         if closing is None:
-            break                                              # a start without an end ends the search
+            break
+
+        # 2.1 What is kept of this part
         if include_markers:
             parts.append(text[opening.start():closing.end()])
         else:
             parts.append(text[opening.end():closing.start()])
-        position = max(closing.end(), opening.start() + 1)    # always at least one step forward
+
+        # 2.2 Continue after the part; always at least one step forward
+        position = max(closing.end(), opening.start() + 1)
 
     return separator.join(parts)
 ```
@@ -304,12 +347,16 @@ These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.
 the package defines no exceptions of its own. The card's `label` names the offending parameter and
 its `value` is what was given.
 
-| Error name                    | Wraps        | Raised by                                                   | Fix                                                                    |
-|-------------------------------|--------------|-------------------------------------------------------------|------------------------------------------------------------------------|
-| `TEXT_LINE_RANGE_INVALID`     | `ValueError` | `keep_line_range`                                           | Swap the values, or use `end=None` to keep everything from the start line on |
-| `TEXT_PATTERN_COMPILE_FAILED` | `ValueError` | `keep_matches`, `keep_lines_matching`, `keep_between`       | Check the pattern and the flags; pass plain text as a `str` to search it literally |
-| `TEXT_PATTERN_FLAGS_CONFLICT` | `ValueError` | `keep_matches`, `keep_lines_matching`, `keep_between`       | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=`        |
+| Error name                          | Wraps        | Raised by                                             | Fix                                                                                                 |
+|-------------------------------------|--------------|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `TEXT_LINE_RANGE_INVALID_ERROR`     | `ValueError` | `keep_line_range`                                     | Swap the values, or use `end=None` to keep everything from the start line on                        |
+| `TEXT_PATTERN_COMPILE_ERROR`        | `ValueError` | `keep_matches`, `keep_lines_matching`, `keep_between` | Check the pattern and the flags; pass plain text as a `str` to search it literally                  |
+| `TEXT_PATTERN_FLAGS_CONFLICT_ERROR` | `ValueError` | `keep_matches`, `keep_lines_matching`, `keep_between` | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=` |
 
 An argument of the wrong type is a `ValidationError` from `@validate_call` and never reaches these.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logickeep--keep-only-a-chosen-part)

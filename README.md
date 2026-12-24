@@ -54,13 +54,16 @@ final newline of the file disappears, a comment-only line leaves an empty hole a
 * **Every error is a card.** A wrong call is a `ParamError` from
   [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) with a name starting with
   `TEXT_`, what was given, what was expected and how to fix it.
-* **Layers that only look left.** `annotations` ← `logic/_common` ← the `logic/` domains ←
+* **Layers that only look left.** `annotations` ← `logic/_commons` ← the `logic/` domains ←
   `recipes` ← `actions` ← `presets` — every layer imports only from those before it, and the
   domains of `logic/` never import each other.
 
 ```python
-remove_matches("a", re.compile("a"), flags=re.I)   # -> raises: TEXT_PATTERN_FLAGS_CONFLICT — the compiled pattern has its own flags
-truncate("a very long text")                       # -> raises: TEXT_TRUNCATE_LIMIT_MISSING — no limit, nothing to truncate to
+import re
+from simplibs.text import remove_matches, truncate
+
+remove_matches("a", re.compile("a"), flags=re.I)   # -> raises: TEXT_PATTERN_FLAGS_CONFLICT_ERROR — the compiled pattern has its own flags
+truncate("a very long text")                       # -> raises: TEXT_TRUNCATE_LIMIT_MISSING_ERROR — no limit, nothing to truncate to
 ```
 
 ---
@@ -140,6 +143,7 @@ from simplibs.text.presets import COMPACT
 strip_comments = RemoveMatches(pattern=re.compile(r"#.*")) >> COMPACT
 strip_comments("x = 1  # c\n# n\n\ny = 2\n")             # -> 'x = 1\ny = 2\n'
 
+source_text = "".join(f"line {number}\n" for number in range(1, 101))
 preview = KeepLineRange(start=10, end=60) >> AddLineNumbers(start=10) >> Truncate(max_lines=40)
 preview(source_text)                                      # lines 10–60, numbered from 10, at most 40 of them
 ```
@@ -245,7 +249,7 @@ Greek and CJK text behaves as expected.
 | Function                  | Description / Parameters                                                                            |
 |---------------------------|-----------------------------------------------------------------------------------------------------|
 | `normalize_unicode`       | Writes every character in one normalization form (`text`, `form="NFC"`).                             |
-| `remove_diacritics`       | Removes accents and other combining marks from letters (`text`).                                     |
+| `remove_diacritics`       | Removes accents from Latin and Greek letters; other scripts and signs stay (`text`).                 |
 | `keep_ascii`              | Keeps only the ASCII characters (`text`).                                                            |
 | `remove_punctuation`      | Removes punctuation characters (`text`).                                                             |
 | `replace_punctuation`     | Replaces every punctuation character with a text (`text`, `replacement=" "`).                        |
@@ -296,7 +300,7 @@ options of the function become the options of the action: `RemoveMatches(pattern
 
 There is **one direction only**: the text flows and the pattern, the limit or the prefix is
 configuration. (`simplibs-file` offers a second direction for writers because it has two things to
-carry; here there is one.) `SplitWords` is the one action whose result is not a text — it ends a
+carry; here there is one.) No action logs, so the processed text never reaches your logs on its own. `SplitWords` is the one action whose result is not a text — it ends a
 text pipeline.
 
 | Group        | Actions                                                                                                                         |
@@ -350,15 +354,15 @@ starting with `TEXT_`; the card's `label` names the offending parameter and its 
 given. An argument of the wrong type — or an empty `str` as a pattern — is a `ValidationError` raised
 by `@validate_call` before the function runs.
 
-| Error name                     | Class        | Wraps        | Raised when                                                                  |
-|--------------------------------|--------------|--------------|------------------------------------------------------------------------------|
-| `TEXT_PATTERN_COMPILE_FAILED`  | `ParamError` | `ValueError` | A pattern or its flags cannot be compiled by `re.compile`                    |
-| `TEXT_PATTERN_FLAGS_CONFLICT`  | `ParamError` | `ValueError` | `flags` are given together with an already compiled pattern (`re.Pattern`, `RegexPattern`)             |
-| `TEXT_CALLBACK_RESULT_INVALID` | `ParamError` | `TypeError`  | A function given by the caller (`map_lines`, `replace_matches`) returns something other than a `str` |
-| `TEXT_SPAN_INVALID`            | `ParamError` | `ValueError` | A span of `remove_spans` does not satisfy `0 <= start <= end <= len(text)`   |
-| `TEXT_LINE_RANGE_INVALID`      | `ParamError` | `ValueError` | `keep_line_range` gets an `end` before its `start`                           |
-| `TEXT_TRUNCATE_LIMIT_MISSING`  | `ParamError` | `ValueError` | `truncate` gets neither `max_lines` nor `max_chars`                          |
-| `TEXT_TEMPLATE_INVALID`        | `ParamError` | `ValueError` | The `template` of `add_line_numbers` cannot be filled in with `{number}`, `{line}` and `{width}` |
+| Error name                           | Class        | Wraps        | Raised when                                                                                          |
+|--------------------------------------|--------------|--------------|------------------------------------------------------------------------------------------------------|
+| `TEXT_PATTERN_COMPILE_ERROR`         | `ParamError` | `ValueError` | A pattern or its flags cannot be compiled by `re.compile`                                            |
+| `TEXT_PATTERN_FLAGS_CONFLICT_ERROR`  | `ParamError` | `ValueError` | `flags` are given together with an already compiled pattern (`re.Pattern`, `RegexPattern`)           |
+| `TEXT_CALLBACK_RESULT_INVALID_ERROR` | `ParamError` | `TypeError`  | A function given by the caller (`map_lines`, `replace_matches`) returns something other than a `str` |
+| `TEXT_SPAN_INVALID_ERROR`            | `ParamError` | `ValueError` | A span of `remove_spans` does not satisfy `0 <= start <= end <= len(text)`                           |
+| `TEXT_LINE_RANGE_INVALID_ERROR`      | `ParamError` | `ValueError` | `keep_line_range` gets an `end` before its `start`                                                   |
+| `TEXT_TRUNCATE_LIMIT_MISSING_ERROR`  | `ParamError` | `ValueError` | `truncate` gets neither `max_lines` nor `max_chars`                                                  |
+| `TEXT_TEMPLATE_INVALID_ERROR`        | `ParamError` | `ValueError` | The `template` of `add_line_numbers` cannot be filled in with `{number}`, `{line}` and `{width}`     |
 
 Each helper README ends with the errors of its own package.
 
@@ -370,6 +374,7 @@ Each helper README ends with the errors of its own package.
 * **[`simplibs-regex`](https://pypi.org/project/simplibs-regex/)** — the `Regex` tree and the `RegexPattern` accepted wherever a `Pattern` is; **[`simplibs-patterns`](https://pypi.org/project/simplibs-patterns/)** is its ready-made vocabulary.
 * **[`simplibs-actions`](https://pypi.org/project/simplibs-actions/)** — the `Action` abstraction and containers behind `simplibs.text.actions`.
 * **[`simplibs-rules`](https://pypi.org/project/simplibs-rules/)** — conditions over text and any other value; combine them with the actions through `guard` and `branch` instead of putting a condition inside a step.
+* **[`simplibs-types`](https://pypi.org/project/simplibs-types/)** — `int_positive` and `int_non_negative`, the types of widths and counts.
 * **[`simplibs-validate`](https://pypi.org/project/simplibs-validate/)** — `@validate_call`, which validates every argument here.
 * **[`simplibs-exception`](https://pypi.org/project/simplibs-exception/)** — the structured exception cards.
 

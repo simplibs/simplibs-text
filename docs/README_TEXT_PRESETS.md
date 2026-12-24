@@ -128,3 +128,7 @@ This package raises **no cards of its own** and takes no options: a preset accep
 argument that is not a `str` is a `ValidationError` from the action that receives it.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../README.md#-presets--ready-made-chains)

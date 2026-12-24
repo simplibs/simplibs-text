@@ -1,7 +1,7 @@
 from simplibs.types import int_non_negative, int_positive
 from simplibs.validate import validate_call
 # Outers
-from .._common.helpers import join_lines, split_lines
+from .._commons import join_lines, split_lines
 # Inners
 from ._validations import raise_invalid_template_error
 
@@ -32,7 +32,7 @@ def add_line_numbers(
     # 1. Try the template once, so a mistake is reported even for a short text
     try:
         template.format(number=start, line="", width=1)
-    except (KeyError, IndexError, ValueError, AttributeError) as caught_exc:
+    except (KeyError, IndexError, ValueError, AttributeError, TypeError) as caught_exc:
         raise_invalid_template_error(template, caught_exc)
 
     # 2. The width that fits the last number, unless the caller chose one

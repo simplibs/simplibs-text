@@ -1,7 +1,7 @@
 from simplibs.types import int_non_negative
 from simplibs.validate import validate_call
 # Outers
-from .._common.helpers import is_blank, join_lines, split_lines
+from .._commons import is_blank, join_lines, split_lines
 
 
 @validate_call

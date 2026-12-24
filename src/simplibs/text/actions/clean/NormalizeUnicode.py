@@ -7,6 +7,7 @@ NormalizeUnicode = create_action(
     normalize_unicode,
     main_param="text",
     class_name="NormalizeUnicode",
+    use_logging=False,
 )
 """Action wrapping `normalize_unicode` — writes the text in one Unicode normalization form."""
 

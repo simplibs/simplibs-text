@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ParamError, ValidationError
@@ -7,8 +8,7 @@ from simplibs.text.logic.decorate import truncate
 SAMPLES = ['a\nb\nc', 'short', '']
 
 
-def test_truncate_contract(subtests) -> None:
-    """Verify the execution and construction contract of the Truncate action."""
+def test_truncate_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         Truncate(max_lines=1),
@@ -25,7 +25,6 @@ def test_truncate_contract(subtests) -> None:
 
 
 def test_truncate_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = Truncate(max_lines=1)
 
     for text in SAMPLES:
@@ -33,7 +32,8 @@ def test_truncate_gives_what_the_function_gives() -> None:
 
 
 def test_truncate_without_a_limit_fails_when_it_is_called_not_when_it_is_built() -> None:
-    """The limit is checked by the function, so `Truncate()` can be built and only its use is refused."""
+    # The limit is checked by the function, so only the use of `Truncate()` is refused
     step = Truncate()
-    with pytest.raises(ParamError):
+    with pytest.raises(ParamError) as caught:
         step("abc")
+    assert caught.value.error_name == "TEXT_TRUNCATE_LIMIT_MISSING_ERROR"

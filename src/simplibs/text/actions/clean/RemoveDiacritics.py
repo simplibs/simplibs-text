@@ -7,6 +7,7 @@ RemoveDiacritics = create_action(
     remove_diacritics,
     main_param="text",
     class_name="RemoveDiacritics",
+    use_logging=False,
 )
 """Action wrapping `remove_diacritics` — removes accents and other combining marks from letters."""
 

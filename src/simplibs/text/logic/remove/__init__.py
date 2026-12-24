@@ -27,6 +27,8 @@ trailing spaces, common indentation.
 | `squeeze_blank_lines`   | Function | Shortens runs of blank lines.                                        |
 | `strip_trailing_spaces` | Function | Removes spaces and tabs at the ends of lines.                        |
 | `trim_blank_edges`      | Function | Removes blank lines at the start and at the end.                     |
+| `_helpers`              | Folder   | Checking, merging and cutting of spans.                              |
+| `_validations`          | Folder   | The error card of a span.                                            |
 
 ## Layering & Design
 - Every function returns the very same text (equal and unchanged) if there is nothing to do.

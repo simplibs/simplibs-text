@@ -18,8 +18,7 @@ from simplibs.text.logic.remove._helpers import normalize_spans
     ],
     ids=["one", "unsorted", "overlapping", "touching", "contained", "duplicate", "chain", "apart"],
 )
-def test_normalize_spans_sorts_and_merges(spans, expected) -> None:
-    """Spans come out sorted, and spans that overlap or touch become one."""
+def test_normalize_spans_sorts_and_merges(spans: list, expected: list) -> None:
     assert normalize_spans(spans, 10) == expected
 
 
@@ -34,14 +33,13 @@ def test_normalize_spans_sorts_and_merges(spans, expected) -> None:
     ],
     ids=["none", "empty-middle", "empty-start", "empty-end", "empty-among-others"],
 )
-def test_normalize_spans_drops_empty_spans(spans, expected) -> None:
-    """A span that removes nothing is not a removal: otherwise it would mark a line as emptied."""
+def test_normalize_spans_drops_empty_spans(spans: list, expected: list) -> None:
+    # An empty span would otherwise mark its line as emptied
     assert normalize_spans(spans, 10) == expected
 
 
 @pytest.mark.parametrize("span", [(0, 10), (0, 1), (9, 10), (3, 3), (10, 10)])
-def test_normalize_spans_accepts_spans_up_to_the_text_length(span) -> None:
-    """`0 <= start <= end <= length` is valid, the end of the text included."""
+def test_normalize_spans_accepts_spans_up_to_the_text_length(span: tuple) -> None:
     normalize_spans([span], 10)
 
 
@@ -50,27 +48,26 @@ def test_normalize_spans_accepts_spans_up_to_the_text_length(span) -> None:
     [(-1, 2), (-5, -1), (3, 2), (0, 11), (11, 12), (10, 11)],
     ids=["negative-start", "all-negative", "backwards", "past-end", "start-past-end", "one-past-end"],
 )
-def test_normalize_spans_rejects_a_span_that_does_not_fit(span) -> None:
-    """Out of range or backwards: refused, never silently clipped."""
-    with pytest.raises(ParamError):
+def test_normalize_spans_rejects_a_span_that_does_not_fit(span: tuple) -> None:
+    # A span is never clipped silently
+    with pytest.raises(ParamError) as caught:
         normalize_spans([span], 10)
+    assert caught.value.error_name == "TEXT_SPAN_INVALID_ERROR"
 
 
 def test_normalize_spans_checks_every_span_not_only_the_first() -> None:
-    """A bad span in the middle is found."""
-    with pytest.raises(ParamError):
+    with pytest.raises(ParamError) as caught:
         normalize_spans([(0, 1), (2, 3), (4, 99)], 10)
+    assert caught.value.error_name == "TEXT_SPAN_INVALID_ERROR"
 
 
 def test_normalize_spans_does_not_change_its_input() -> None:
-    """The caller's list stays as it was."""
     spans = [(5, 7), (0, 2)]
     normalize_spans(spans, 10)
     assert spans == [(5, 7), (0, 2)]
 
 
 def test_normalize_spans_covers_the_same_characters_as_the_input() -> None:
-    """Random spans: the result covers exactly the same positions, sorted, apart and never empty."""
     rng = random.Random(0)
     for _ in range(500):
         length = rng.randint(0, 20)

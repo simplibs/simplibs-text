@@ -19,4 +19,5 @@ line numbers, indentation, a cut with a marker, wrapped lines.
 | `indent`           | Function | Puts a prefix in front of every non-blank line.                   |
 | `truncate`         | Function | Shortens a text to a number of lines and / or characters.         |
 | `wrap`             | Function | Wraps lines longer than a width, keeping indentation.             |
+| `_validations` | Folder | The error cards of `add_line_numbers` and `truncate`. |
 """

@@ -8,6 +8,9 @@ from .UnicodeForm import UnicodeForm
 _DESIGN_NOTES = """
 # annotations — Shared Types of simplibs-text
 
+## Purpose
+The types that appear in the signatures of the library.
+
 Plain imports, no `__all__` (the package root decides what is public).
 
 ## Internal Components Registry
@@ -19,4 +22,5 @@ Plain imports, no `__all__` (the package root decides what is public).
 | `Replacement` | Type Alias     | A literal `str`, or a function from a `re.Match` to a `str`.                        |
 | `Span`        | Type Alias     | A range of characters `(start, end)`, half-open.                                    |
 | `UnicodeForm` | Literal        | One of the four Unicode normalization forms.                                        |
+| `_helpers`    | Folder         | The predicates behind `LineNumber` and `Pattern`.                                   |
 """

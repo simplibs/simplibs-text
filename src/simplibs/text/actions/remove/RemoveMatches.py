@@ -7,6 +7,7 @@ RemoveMatches = create_action(
     remove_matches,
     main_param="text",
     class_name="RemoveMatches",
+    use_logging=False,
 )
 """Action wrapping `remove_matches` — removes every match of a pattern from the text flowing in."""
 

@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import RemovePunctuation
@@ -6,8 +7,7 @@ from simplibs.text.logic.clean import remove_punctuation
 SAMPLES = ['P\u0159\xedli\u0161, caf\xe9!', 'plain', '']
 
 
-def test_remove_punctuation_contract(subtests) -> None:
-    """Verify the execution and construction contract of the RemovePunctuation action."""
+def test_remove_punctuation_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         RemovePunctuation(),
@@ -22,7 +22,6 @@ def test_remove_punctuation_contract(subtests) -> None:
 
 
 def test_remove_punctuation_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = RemovePunctuation()
 
     for text in SAMPLES:

@@ -49,7 +49,7 @@ alone — use `remove_symbols` for those. And removing symbols from **source cod
 
 `remove_non_alphanumeric` relies on `str.isalnum`, which knows Czech, Greek and CJK letters and the
 digits of other scripts, and it keeps the combining marks that follow a kept letter. `remove_diacritics`
-takes only the dedicated **combining-accent blocks**, so the vowel signs of Devanagari or Thai (which
+works on Latin and Greek letters only and takes only the dedicated **combining-accent blocks**, so the vowel signs of Devanagari or Thai (which
 carry the vowels of their scripts) are never damaged.
 
 ## A note on nothing to do
@@ -110,8 +110,14 @@ normalize_unicode("abc")                      # -> 'abc'       the very same tex
 
 ```python
 @validate_call
-def normalize_unicode(text: str, form: UnicodeForm = "NFC") -> str:
+def normalize_unicode(
+    text: str,
+    form: UnicodeForm = "NFC",
+) -> str:
+    # 1. The standard library does the work
     normalized = unicodedata.normalize(form, text)
+
+    # 2. Already in this form — the very same text back
     return text if normalized == text else normalized
 ```
 
@@ -124,7 +130,8 @@ normalized" returns the original object.
 
 ### `remove_diacritics`
 
-Removes accents and other diacritical marks from letters: `č` → `c`, `é` → `e`.
+Removes accents and other diacritical marks from Latin and Greek letters: `č` → `c`, `é` → `e`.
+Letters of other scripts and signs such as `≠` stay as they are.
 
 **Parameters:**
 
@@ -142,6 +149,8 @@ remove_diacritics("Ångström")                  # -> 'Angstrom'
 remove_diacritics("é" + "e\u0301")             # -> 'ee'        both ways of writing an accent are handled
 remove_diacritics("łódź Øre đ ß æ")            # -> 'łodz Øre đ ß æ'    ł Ø đ ß æ stay — see below
 remove_diacritics("हिन्दी")                     # -> 'हिन्दी'      the vowel signs of other scripts are left alone
+remove_diacritics("a ≠ b")                      # -> 'a ≠ b'      the stroke of a sign is not an accent
+remove_diacritics("й ё ї")                      # -> 'й ё ї'      Cyrillic letters are left as they are
 remove_diacritics("\u0958")                    # -> '\u0958'     a letter that only looks accented (क़ = क + a nukta) is not touched
 ```
 
@@ -150,19 +159,36 @@ remove_diacritics("\u0958")                    # -> '\u0958'     a letter that o
 ```python
 @validate_call
 def remove_diacritics(text: str) -> str:
+    # 1. Plain ASCII has no accents
     if text.isascii():
-        return text                                                        # plain ASCII has no accents
+        return text
 
-    pieces = []
-    for char in text:                                                      # one character at a time
+    # 2. Go character by character; `strippable` says that the last base character was a Latin or Greek letter
+    pieces: list[str] = []
+    strippable = False
+    for char in text:
+
+        # 2.1 A mark that stands alone (decomposed form) goes only with such a letter
         if is_diacritic_mark(char):
-            continue                                                       # an accent that stands alone: drop it
-        decomposed = unicodedata.normalize("NFD", char)                    # 'é' -> 'e' + accent
-        if decomposed != char and any(is_diacritic_mark(part) for part in decomposed):
-            char = unicodedata.normalize(
-                "NFC", "".join(part for part in decomposed if not is_diacritic_mark(part)))
-        pieces.append(char)                                                # any other character is left exactly as it is
+            if not strippable:
+                pieces.append(char)
+            continue
 
+        # 2.2 Other marks belong to the same base character and change nothing
+        if is_mark(char):
+            pieces.append(char)
+            continue
+
+        # 2.3 A base character, possibly written together with its accent
+        decomposed = unicodedata.normalize("NFD", char)
+        strippable = is_latin_or_greek_letter(decomposed[0])
+        if strippable and any(is_diacritic_mark(part) for part in decomposed):
+            char = unicodedata.normalize(
+                "NFC", "".join(part for part in decomposed if not is_diacritic_mark(part))
+            )
+        pieces.append(char)
+
+    # 3. Nothing removed — the very same text back
     result = "".join(pieces)
     return text if result == text else result
 ```
@@ -172,7 +198,9 @@ them into `l`, `o`, `d`, `ss`, `ae` is *transliteration*, a different and langua
 Only the five combining-accent blocks are taken (U+0300–036F, U+1AB0–1AFF, U+1DC0–1DFF, U+20D0–20FF,
 U+FE20–FE2F), not every Unicode "mark" — so the vowel signs of Devanagari and Thai survive.
 
-**Only accented letters are touched.** Each character is looked at on its own, and a character whose
+**Only accented Latin and Greek letters are touched.** In other scripts a mark often makes a different
+letter (`й`), and in a sign it makes the opposite meaning (`≠`). Each character is looked at on its own,
+and a character whose
 decomposition contains no accent is left exactly as it is, even when Unicode would write it in another
 form (the Devanagari `क़` is `क` + a nukta, which is not an accent and is not recomposed by NFC).
 Normalizing the whole text first would change such characters and break the promise "the same text if
@@ -209,8 +237,11 @@ keep_ascii("plain text")                       # -> 'plain text'  the very same 
 ```python
 @validate_call
 def keep_ascii(text: str) -> str:
+    # 1. A plain ASCII text needs no work
     if text.isascii():
-        return text                                   # the cheap, common case
+        return text
+
+    # 2. Keep what is ASCII — including newlines and tabs, so lines stay lines
     return "".join(char for char in text if char.isascii())
 ```
 
@@ -248,7 +279,10 @@ remove_punctuation("a+b=c $5 ~x")                      # -> 'a+b=c $5 ~x'    + =
 ```python
 @validate_call
 def remove_punctuation(text: str) -> str:
+    # 1. Unicode category P — the whole family, in every script
     result = "".join(char for char in text if not has_category(char, "P"))
+
+    # 2. Nothing removed — the very same text back
     return text if result == text else result
 ```
 
@@ -287,8 +321,14 @@ replace_punctuation("a-b", "\\1")              # -> 'a\\1b'                   li
 
 ```python
 @validate_call
-def replace_punctuation(text: str, replacement: str = " ") -> str:
+def replace_punctuation(
+    text: str,
+    replacement: str = " ",
+) -> str:
+    # 1. Unicode category P — the same family as remove_punctuation
     result = "".join(replacement if has_category(char, "P") else char for char in text)
+
+    # 2. Nothing replaced — the very same text back
     return text if result == text else result
 ```
 
@@ -328,7 +368,10 @@ remove_symbols("a\U0001F468\u200d\U0001F469\u200d\U0001F467b")   # -> 'a\u200d\u
 ```python
 @validate_call
 def remove_symbols(text: str) -> str:
+    # 1. Unicode category S — math, currency, modifier and other symbols
     result = "".join(char for char in text if not has_category(char, "S"))
+
+    # 2. Nothing removed — the very same text back
     return text if result == text else result
 ```
 
@@ -374,17 +417,28 @@ remove_non_alphanumeric("\u0301a")                               # -> 'a'       
 
 ```python
 @validate_call
-def remove_non_alphanumeric(text: str, *, keep_whitespace: bool = True) -> str:
-    kept, anchored = [], False            # `anchored`: the previous character was kept as a letter, a digit or a mark
+def remove_non_alphanumeric(
+    text: str,
+    *,
+    keep_whitespace: bool = True,
+) -> str:
+    # 1. Walk through the text; `anchored` says that the previous character was kept
+    #    as a letter, a digit or a mark, so a mark right after it still belongs to it
+    kept: list[str] = []
+    anchored = False
     for char in text:
         if char.isalnum():
-            kept.append(char); anchored = True
-        elif anchored and has_category(char, "M"):
-            kept.append(char)             # a mark right after a kept character still belongs to it
+            kept.append(char)
+            anchored = True
+        elif anchored and is_mark(char):
+            kept.append(char)
         elif keep_whitespace and char.isspace():
-            kept.append(char); anchored = False
+            kept.append(char)
+            anchored = False
         else:
             anchored = False
+
+    # 2. Nothing removed — the very same text back
     result = "".join(kept)
     return text if result == text else result
 ```
@@ -406,3 +460,7 @@ invalid value to report. An argument of the wrong type — or a `form` that is n
 Unicode forms — is a `ValidationError` from `@validate_call` and never reaches the body.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logicclean--the-characters-of-the-text)

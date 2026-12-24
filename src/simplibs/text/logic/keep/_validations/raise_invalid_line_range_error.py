@@ -15,7 +15,7 @@ def raise_invalid_line_range_error(
 
     # 1. Raise structured ParamError wrapping a ValueError
     raise ParamError(
-        error_name="TEXT_LINE_RANGE_INVALID",
+        error_name="TEXT_LINE_RANGE_INVALID_ERROR",
         label="end",
         value=end,
         problem=(

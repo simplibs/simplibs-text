@@ -7,6 +7,7 @@ KeepBetween = create_action(
     keep_between,
     main_param="text",
     class_name="KeepBetween",
+    use_logging=False,
 )
 """Action wrapping `keep_between` — keeps the parts between a start marker and an end marker."""
 

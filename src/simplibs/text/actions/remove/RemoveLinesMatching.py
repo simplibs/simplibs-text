@@ -7,6 +7,7 @@ RemoveLinesMatching = create_action(
     remove_lines_matching,
     main_param="text",
     class_name="RemoveLinesMatching",
+    use_logging=False,
 )
 """Action wrapping `remove_lines_matching` — removes the lines that contain a match."""
 

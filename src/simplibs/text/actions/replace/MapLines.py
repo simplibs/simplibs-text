@@ -7,6 +7,7 @@ MapLines = create_action(
     map_lines,
     main_param="text",
     class_name="MapLines",
+    use_logging=False,
 )
 """Action wrapping `map_lines` — applies a function to every line."""
 

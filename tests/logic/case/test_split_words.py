@@ -7,8 +7,7 @@ from simplibs.text.logic.case import split_words
     "text",
     ["my_var_name", "my-var-name", "myVarName", "MyVarName", "my var name", "my_var-name", "MY_VAR_NAME"],
 )
-def test_split_words_every_naming_style_gives_the_same_words(text) -> None:
-    """The common ground of all case conversions (case is kept; this is the words as written)."""
+def test_split_words_every_naming_style_gives_the_same_words(text: str) -> None:
     assert [word.lower() for word in split_words(text)] == ["my", "var", "name"]
 
 
@@ -26,8 +25,7 @@ def test_split_words_every_naming_style_gives_the_same_words(text) -> None:
         ("ABC", ["ABC"]),
     ],
 )
-def test_split_words_camel_case_acronyms_and_digits(text, expected) -> None:
-    """A digit stays with the word it stands next to, so `utf8` and `md5` stay recognizable."""
+def test_split_words_camel_case_acronyms_and_digits(text: str, expected: list) -> None:
     assert split_words(text) == expected
 
 
@@ -42,24 +40,20 @@ def test_split_words_camel_case_acronyms_and_digits(text, expected) -> None:
         ("a.b/c", ["a", "b", "c"]),
     ],
 )
-def test_split_words_anything_that_is_not_a_letter_or_digit_separates(text, expected) -> None:
-    """Any number of separators of any kind, at the ends too; no empty words."""
+def test_split_words_anything_that_is_not_a_letter_or_digit_separates(text: str, expected: list) -> None:
     assert split_words(text) == expected
 
 
 @pytest.mark.parametrize("text", ["", "---", "   ", "!?_", "\n\n"])
-def test_split_words_a_text_without_letters_and_digits_has_no_words(text) -> None:
-    """An empty list."""
+def test_split_words_a_text_without_letters_and_digits_has_no_words(text: str) -> None:
     assert split_words(text) == []
 
 
 def test_split_words_the_words_keep_their_original_case() -> None:
-    """Nothing is lowercased here."""
     assert split_words("myVar_Name") == ["my", "Var", "Name"]
 
 
 def test_split_words_returns_a_list() -> None:
-    """The one function of this package that does not return a text."""
     assert isinstance(split_words("a b"), list)
 
 
@@ -74,8 +68,7 @@ def test_split_words_returns_a_list() -> None:
     ],
     ids=["czech", "czech-camel", "chinese", "chinese-with-latin", "hindi"],
 )
-def test_split_words_other_scripts(text, expected) -> None:
-    """Letters of any script; a script without letter case forms one word per run."""
+def test_split_words_other_scripts(text: str, expected: list) -> None:
     assert split_words(text) == expected
 
 
@@ -83,19 +76,31 @@ def test_split_words_other_scripts(text, expected) -> None:
     "text",
     ["P\u0159\u00edli\u0161 \u017elut\u00fd", "caf\u00e9Bar", "P\u0159\u00ed\u0161ern\u011b\u017dlut\u00fd", "HTML\u010cajn\u00edk", "\u00c9X2", "\u0939\u093f\u0902\u0926\u0940 ok"],
 )
-def test_split_words_composed_and_decomposed_input_give_the_same_words(text) -> None:
-    """Accents written as separate combining characters (as some file systems do) do not split words."""
+def test_split_words_composed_and_decomposed_input_give_the_same_words(text: str) -> None:
     composed = split_words(unicodedata.normalize("NFC", text))
     decomposed = [unicodedata.normalize("NFC", word) for word in split_words(unicodedata.normalize("NFD", text))]
     assert decomposed == composed
 
 
 def test_split_words_a_mark_with_no_word_open_is_dropped() -> None:
-    """At the start, or after a separator, it has nothing to belong to."""
     assert split_words("\u0301abc") == ["abc"]
     assert split_words("a -\u0301b") == ["a", "b"]
 
 
 def test_split_words_a_combining_mark_stays_in_the_word() -> None:
-    """The word is the letter and its marks."""
     assert split_words("cafe\u0301 bar") == ["cafe\u0301", "bar"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("getIDs", ["get", "IDs"]),
+        ("URLsList", ["URLs", "List"]),
+        ("IDs_2", ["IDs", "2"]),
+        ("HTMLParser", ["HTML", "Parser"]),
+        ("THEsun", ["TH", "Esun"]),
+        ("HTTPServer", ["HTTP", "Server"]),
+    ],
+)
+def test_split_words_keeps_a_plural_s_with_its_acronym(text: str, expected: list) -> None:
+    assert split_words(text) == expected

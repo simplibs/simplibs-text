@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
@@ -5,9 +6,7 @@ from simplibs.text.logic.keep._validations import raise_invalid_line_range_error
 
 
 @pytest.mark.parametrize("start, end", [(5, 3), (2, 1), (10, 9), (1000, 1)])
-def test_raise_invalid_line_range_error_contract(subtests, start, end) -> None:
-    """Verify raise_invalid_line_range_error produces a well-formed ParamError card."""
-
+def test_raise_invalid_line_range_error_contract(subtests: Any, start: int, end: int) -> None:
     def raising_wrapper(rejected_end):
         raise_invalid_line_range_error(start, rejected_end)
 
@@ -16,7 +15,7 @@ def test_raise_invalid_line_range_error_contract(subtests, start, end) -> None:
         raising_wrapper,
         invalid_params=(end,),
         exception_type=ParamError,
-        error_name="TEXT_LINE_RANGE_INVALID",
+        error_name="TEXT_LINE_RANGE_INVALID_ERROR",
         label="end",
         value=end,
         problem=(

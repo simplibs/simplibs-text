@@ -40,7 +40,9 @@ action("a # TODO\nb\n")                       # main input -> 'a \nb\n'
   required* option is a plain `TypeError` (`RemoveMatches()`).
 * **The main input is validated** when the action is called.
 * **Errors raised by the function surface unchanged** — an action adds no layer of its own
-  (`TEXT_PATTERN_FLAGS_CONFLICT`, `TEXT_TRUNCATE_LIMIT_MISSING`, ...).
+  (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`, `TEXT_TRUNCATE_LIMIT_MISSING_ERROR`, ...).
+* **No action logs** (`use_logging=False`): a log record would carry the processed text. Logging is
+  the decision of your application.
 * **The class docstring is the function's docstring**, and `_input_type` / `_output_type` expose the
   annotations for tooling.
 
@@ -140,7 +142,12 @@ RemoveSpans(spans=[(0, 6)])("hello world")    # -> 'world'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveSpans = create_action(remove_spans, main_param="text", class_name="RemoveSpans")
+RemoveSpans = create_action(
+    remove_spans,
+    main_param="text",
+    class_name="RemoveSpans",
+    use_logging=False,
+)
 ```
 
 The options of `remove_spans` become keyword-only constructor options; the text is the main input.
@@ -174,7 +181,12 @@ RemoveMatches(pattern="a.b")("a.b aXb")    # -> ' aXb'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveMatches = create_action(remove_matches, main_param="text", class_name="RemoveMatches")
+RemoveMatches = create_action(
+    remove_matches,
+    main_param="text",
+    class_name="RemoveMatches",
+    use_logging=False,
+)
 ```
 
 The options of `remove_matches` become keyword-only constructor options; the text is the main input.
@@ -206,7 +218,12 @@ RemoveLinesMatching(pattern="import ")("import os\nx = 1\n")    # -> 'x = 1\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveLinesMatching = create_action(remove_lines_matching, main_param="text", class_name="RemoveLinesMatching")
+RemoveLinesMatching = create_action(
+    remove_lines_matching,
+    main_param="text",
+    class_name="RemoveLinesMatching",
+    use_logging=False,
+)
 ```
 
 The options of `remove_lines_matching` become keyword-only constructor options; the text is the main input.
@@ -235,7 +252,12 @@ RemoveEmptyLines()("a\n\n  \nb\n")    # -> 'a\nb\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveEmptyLines = create_action(remove_empty_lines, main_param="text", class_name="RemoveEmptyLines")
+RemoveEmptyLines = create_action(
+    remove_empty_lines,
+    main_param="text",
+    class_name="RemoveEmptyLines",
+    use_logging=False,
+)
 ```
 
 The options of `remove_empty_lines` become keyword-only constructor options; the text is the main input.
@@ -264,7 +286,12 @@ StripTrailingSpaces()("a  \nb\t\n")    # -> 'a\nb\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-StripTrailingSpaces = create_action(strip_trailing_spaces, main_param="text", class_name="StripTrailingSpaces")
+StripTrailingSpaces = create_action(
+    strip_trailing_spaces,
+    main_param="text",
+    class_name="StripTrailingSpaces",
+    use_logging=False,
+)
 ```
 
 The options of `strip_trailing_spaces` become keyword-only constructor options; the text is the main input.
@@ -296,7 +323,12 @@ SqueezeBlankLines(max_consecutive=2)("a\n\n\n\nb\n")    # -> 'a\n\n\nb\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-SqueezeBlankLines = create_action(squeeze_blank_lines, main_param="text", class_name="SqueezeBlankLines")
+SqueezeBlankLines = create_action(
+    squeeze_blank_lines,
+    main_param="text",
+    class_name="SqueezeBlankLines",
+    use_logging=False,
+)
 ```
 
 The options of `squeeze_blank_lines` become keyword-only constructor options; the text is the main input.
@@ -325,7 +357,12 @@ TrimBlankEdges()("\n\na\n\n")    # -> 'a\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-TrimBlankEdges = create_action(trim_blank_edges, main_param="text", class_name="TrimBlankEdges")
+TrimBlankEdges = create_action(
+    trim_blank_edges,
+    main_param="text",
+    class_name="TrimBlankEdges",
+    use_logging=False,
+)
 ```
 
 The options of `trim_blank_edges` become keyword-only constructor options; the text is the main input.
@@ -354,7 +391,12 @@ Dedent()("    a\n      b\n")    # -> 'a\n  b\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-Dedent = create_action(dedent, main_param="text", class_name="Dedent")
+Dedent = create_action(
+    dedent,
+    main_param="text",
+    class_name="Dedent",
+    use_logging=False,
+)
 ```
 
 The options of `dedent` become keyword-only constructor options; the text is the main input.
@@ -391,7 +433,12 @@ KeepMatches(pattern=re.compile(r"\d+"), separator=", ")("a1 b22 c333")    # -> '
 <summary>🔍 Under the hood</summary>
 
 ```python
-KeepMatches = create_action(keep_matches, main_param="text", class_name="KeepMatches")
+KeepMatches = create_action(
+    keep_matches,
+    main_param="text",
+    class_name="KeepMatches",
+    use_logging=False,
+)
 ```
 
 The options of `keep_matches` become keyword-only constructor options; the text is the main input.
@@ -423,7 +470,12 @@ KeepLinesMatching(pattern="def ")("def a():\n    x\ndef b():\n")    # -> 'def a(
 <summary>🔍 Under the hood</summary>
 
 ```python
-KeepLinesMatching = create_action(keep_lines_matching, main_param="text", class_name="KeepLinesMatching")
+KeepLinesMatching = create_action(
+    keep_lines_matching,
+    main_param="text",
+    class_name="KeepLinesMatching",
+    use_logging=False,
+)
 ```
 
 The options of `keep_lines_matching` become keyword-only constructor options; the text is the main input.
@@ -458,7 +510,12 @@ KeepLineRange(start=3)("1\n2\n3\n4\n")    # -> '3\n4\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-KeepLineRange = create_action(keep_line_range, main_param="text", class_name="KeepLineRange")
+KeepLineRange = create_action(
+    keep_line_range,
+    main_param="text",
+    class_name="KeepLineRange",
+    use_logging=False,
+)
 ```
 
 The options of `keep_line_range` become keyword-only constructor options; the text is the main input.
@@ -493,7 +550,12 @@ KeepBetween(start="<body>", end="</body>", include_markers=False)("<html><body>h
 <summary>🔍 Under the hood</summary>
 
 ```python
-KeepBetween = create_action(keep_between, main_param="text", class_name="KeepBetween")
+KeepBetween = create_action(
+    keep_between,
+    main_param="text",
+    class_name="KeepBetween",
+    use_logging=False,
+)
 ```
 
 The options of `keep_between` become keyword-only constructor options; the text is the main input.
@@ -534,7 +596,12 @@ ReplaceMatches(pattern=re.compile(r"\w+"), replacement=lambda m: m.group(0).uppe
 <summary>🔍 Under the hood</summary>
 
 ```python
-ReplaceMatches = create_action(replace_matches, main_param="text", class_name="ReplaceMatches")
+ReplaceMatches = create_action(
+    replace_matches,
+    main_param="text",
+    class_name="ReplaceMatches",
+    use_logging=False,
+)
 ```
 
 The options of `replace_matches` become keyword-only constructor options; the text is the main input.
@@ -561,13 +628,18 @@ Wraps [`map_lines`](logic/README_TEXT_REPLACE.md#map_lines) — applies a functi
 MapLines(func=str.upper)("a\nb\n")    # -> 'A\nB\n'
 ```
 
-**Notes.** The open door of the library: when no ready step fits, `MapLines(func=my_function)` still takes part in pipelines. The function must return a `str` on every path (`TEXT_CALLBACK_RESULT_INVALID` otherwise).
+**Notes.** The open door of the library: when no ready step fits, `MapLines(func=my_function)` still takes part in pipelines. The function must return a `str` on every path (`TEXT_CALLBACK_RESULT_INVALID_ERROR` otherwise).
 
 <details>
 <summary>🔍 Under the hood</summary>
 
 ```python
-MapLines = create_action(map_lines, main_param="text", class_name="MapLines")
+MapLines = create_action(
+    map_lines,
+    main_param="text",
+    class_name="MapLines",
+    use_logging=False,
+)
 ```
 
 The options of `map_lines` become keyword-only constructor options; the text is the main input.
@@ -604,7 +676,12 @@ AddLineNumbers(start=10)("a\nb\n")    # -> '10: a\n11: b\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-AddLineNumbers = create_action(add_line_numbers, main_param="text", class_name="AddLineNumbers")
+AddLineNumbers = create_action(
+    add_line_numbers,
+    main_param="text",
+    class_name="AddLineNumbers",
+    use_logging=False,
+)
 ```
 
 The options of `add_line_numbers` become keyword-only constructor options; the text is the main input.
@@ -636,7 +713,12 @@ Indent(prefix=2)("a\n\nb\n")    # -> '  a\n\n  b\n'
 <summary>🔍 Under the hood</summary>
 
 ```python
-Indent = create_action(indent, main_param="text", class_name="Indent")
+Indent = create_action(
+    indent,
+    main_param="text",
+    class_name="Indent",
+    use_logging=False,
+)
 ```
 
 The options of `indent` become keyword-only constructor options; the text is the main input.
@@ -665,13 +747,18 @@ Wraps [`truncate`](logic/README_TEXT_DECORATE.md#truncate) — shortens the text
 Truncate(max_lines=2)("1\n2\n3\n")    # -> '1\n2\n… (truncated)'
 ```
 
-**Notes.** At least one of `max_lines` and `max_chars` is required; without either it is a `TEXT_TRUNCATE_LIMIT_MISSING` card, raised when the action is **called**.
+**Notes.** At least one of `max_lines` and `max_chars` is required; without either it is a `TEXT_TRUNCATE_LIMIT_MISSING_ERROR` card, raised when the action is **called**.
 
 <details>
 <summary>🔍 Under the hood</summary>
 
 ```python
-Truncate = create_action(truncate, main_param="text", class_name="Truncate")
+Truncate = create_action(
+    truncate,
+    main_param="text",
+    class_name="Truncate",
+    use_logging=False,
+)
 ```
 
 The options of `truncate` become keyword-only constructor options; the text is the main input.
@@ -703,7 +790,12 @@ Wrap(width=12)("one two three four five six")    # -> 'one two\nthree four\nfive
 <summary>🔍 Under the hood</summary>
 
 ```python
-Wrap = create_action(wrap, main_param="text", class_name="Wrap")
+Wrap = create_action(
+    wrap,
+    main_param="text",
+    class_name="Wrap",
+    use_logging=False,
+)
 ```
 
 The options of `wrap` become keyword-only constructor options; the text is the main input.
@@ -739,7 +831,12 @@ NormalizeUnicode(form="NFKC")("\ufb01 ²")    # -> 'fi 2'
 <summary>🔍 Under the hood</summary>
 
 ```python
-NormalizeUnicode = create_action(normalize_unicode, main_param="text", class_name="NormalizeUnicode")
+NormalizeUnicode = create_action(
+    normalize_unicode,
+    main_param="text",
+    class_name="NormalizeUnicode",
+    use_logging=False,
+)
 ```
 
 The options of `normalize_unicode` become keyword-only constructor options; the text is the main input.
@@ -768,7 +865,12 @@ RemoveDiacritics()("příliš žlutý")    # -> 'prilis zluty'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveDiacritics = create_action(remove_diacritics, main_param="text", class_name="RemoveDiacritics")
+RemoveDiacritics = create_action(
+    remove_diacritics,
+    main_param="text",
+    class_name="RemoveDiacritics",
+    use_logging=False,
+)
 ```
 
 The options of `remove_diacritics` become keyword-only constructor options; the text is the main input.
@@ -797,7 +899,12 @@ KeepAscii()("Příliš")    # -> 'Pli'
 <summary>🔍 Under the hood</summary>
 
 ```python
-KeepAscii = create_action(keep_ascii, main_param="text", class_name="KeepAscii")
+KeepAscii = create_action(
+    keep_ascii,
+    main_param="text",
+    class_name="KeepAscii",
+    use_logging=False,
+)
 ```
 
 The options of `keep_ascii` become keyword-only constructor options; the text is the main input.
@@ -826,7 +933,12 @@ RemovePunctuation()("Hi, you! (ok)")    # -> 'Hi you ok'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemovePunctuation = create_action(remove_punctuation, main_param="text", class_name="RemovePunctuation")
+RemovePunctuation = create_action(
+    remove_punctuation,
+    main_param="text",
+    class_name="RemovePunctuation",
+    use_logging=False,
+)
 ```
 
 The options of `remove_punctuation` become keyword-only constructor options; the text is the main input.
@@ -857,7 +969,12 @@ ReplacePunctuation(replacement="_")("a-b, c")    # -> 'a_b_ c'
 <summary>🔍 Under the hood</summary>
 
 ```python
-ReplacePunctuation = create_action(replace_punctuation, main_param="text", class_name="ReplacePunctuation")
+ReplacePunctuation = create_action(
+    replace_punctuation,
+    main_param="text",
+    class_name="ReplacePunctuation",
+    use_logging=False,
+)
 ```
 
 The options of `replace_punctuation` become keyword-only constructor options; the text is the main input.
@@ -886,7 +1003,12 @@ RemoveSymbols()("€5 + 3 = 8")    # -> '5  3  8'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveSymbols = create_action(remove_symbols, main_param="text", class_name="RemoveSymbols")
+RemoveSymbols = create_action(
+    remove_symbols,
+    main_param="text",
+    class_name="RemoveSymbols",
+    use_logging=False,
+)
 ```
 
 The options of `remove_symbols` become keyword-only constructor options; the text is the main input.
@@ -917,7 +1039,12 @@ RemoveNonAlphanumeric(keep_whitespace=False)("AB-12 / x")    # -> 'AB12x'
 <summary>🔍 Under the hood</summary>
 
 ```python
-RemoveNonAlphanumeric = create_action(remove_non_alphanumeric, main_param="text", class_name="RemoveNonAlphanumeric")
+RemoveNonAlphanumeric = create_action(
+    remove_non_alphanumeric,
+    main_param="text",
+    class_name="RemoveNonAlphanumeric",
+    use_logging=False,
+)
 ```
 
 The options of `remove_non_alphanumeric` become keyword-only constructor options; the text is the main input.
@@ -952,7 +1079,12 @@ SplitWords()("myVarName")    # -> ['my', 'Var', 'Name']
 <summary>🔍 Under the hood</summary>
 
 ```python
-SplitWords = create_action(split_words, main_param="text", class_name="SplitWords")
+SplitWords = create_action(
+    split_words,
+    main_param="text",
+    class_name="SplitWords",
+    use_logging=False,
+)
 ```
 
 The options of `split_words` become keyword-only constructor options; the text is the main input.
@@ -981,7 +1113,12 @@ ToSnakeCase()("MyVarName")    # -> 'my_var_name'
 <summary>🔍 Under the hood</summary>
 
 ```python
-ToSnakeCase = create_action(to_snake_case, main_param="text", class_name="ToSnakeCase")
+ToSnakeCase = create_action(
+    to_snake_case,
+    main_param="text",
+    class_name="ToSnakeCase",
+    use_logging=False,
+)
 ```
 
 The options of `to_snake_case` become keyword-only constructor options; the text is the main input.
@@ -1010,7 +1147,12 @@ ToKebabCase()("MyVarName")    # -> 'my-var-name'
 <summary>🔍 Under the hood</summary>
 
 ```python
-ToKebabCase = create_action(to_kebab_case, main_param="text", class_name="ToKebabCase")
+ToKebabCase = create_action(
+    to_kebab_case,
+    main_param="text",
+    class_name="ToKebabCase",
+    use_logging=False,
+)
 ```
 
 The options of `to_kebab_case` become keyword-only constructor options; the text is the main input.
@@ -1039,7 +1181,12 @@ ToCamelCase()("my_var_name")    # -> 'myVarName'
 <summary>🔍 Under the hood</summary>
 
 ```python
-ToCamelCase = create_action(to_camel_case, main_param="text", class_name="ToCamelCase")
+ToCamelCase = create_action(
+    to_camel_case,
+    main_param="text",
+    class_name="ToCamelCase",
+    use_logging=False,
+)
 ```
 
 The options of `to_camel_case` become keyword-only constructor options; the text is the main input.
@@ -1068,7 +1215,12 @@ ToPascalCase()("my_var_name")    # -> 'MyVarName'
 <summary>🔍 Under the hood</summary>
 
 ```python
-ToPascalCase = create_action(to_pascal_case, main_param="text", class_name="ToPascalCase")
+ToPascalCase = create_action(
+    to_pascal_case,
+    main_param="text",
+    class_name="ToPascalCase",
+    use_logging=False,
+)
 ```
 
 The options of `to_pascal_case` become keyword-only constructor options; the text is the main input.
@@ -1078,3 +1230,5 @@ The options of `to_pascal_case` become keyword-only constructor options; the tex
 [▲ Back to top](#-table-of-contents)
 
 ---
+
+[⬅️ Back to main README](../README.md#-actions--pipeline-steps)

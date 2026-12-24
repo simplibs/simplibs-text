@@ -123,7 +123,7 @@ Every function of the `logic/` sub-packages and the public annotations:
 
   A function and an action are different kinds of thing and should stay visibly
   different at the import line.
-* **Internals** — `_common/`, `_helpers/`, `_validations/` and `_conversion/`.
+* **Internals** — `_commons/`, `_helpers/`, `_validations/` and `_constants/`.
 
 ## Why the Annotations ARE Exported
 `Pattern`, `Replacement`, `LineNumber`, `Span` and `UnicodeForm` are meant for
@@ -178,4 +178,8 @@ sub-packages below export by plain imports.
 | `Replacement`             | Type Alias     | A literal `str`, or a function from a `re.Match` to a `str`. |
 | `Span`                    | Type Alias     | A range of characters `(start, end)`, half-open. |
 | `UnicodeForm`             | Literal        | One of the four Unicode normalization forms. |
+| `annotations`             | Folder         | The types above, one per file. |
+| `logic`                   | Folder         | The functions, grouped by domain. |
+| `actions`                 | Domain Folder  | The functions as pipeline actions; imported on its own. |
+| `presets`                 | Domain Folder  | Ready-made chains of actions; imported on its own. |
 """

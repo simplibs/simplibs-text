@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import AddLineNumbers
@@ -6,8 +7,7 @@ from simplibs.text.logic.decorate import add_line_numbers
 SAMPLES = ['a\nb', 'x', '']
 
 
-def test_add_line_numbers_contract(subtests) -> None:
-    """Verify the execution and construction contract of the AddLineNumbers action."""
+def test_add_line_numbers_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         AddLineNumbers(start=5),
@@ -24,7 +24,6 @@ def test_add_line_numbers_contract(subtests) -> None:
 
 
 def test_add_line_numbers_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = AddLineNumbers(start=5)
 
     for text in SAMPLES:

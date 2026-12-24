@@ -1,11 +1,5 @@
-# Ranges of the Unicode blocks that hold combining diacritical marks
-_DIACRITIC_RANGES = (
-    (0x0300, 0x036F),  # Combining Diacritical Marks
-    (0x1AB0, 0x1AFF),  # Combining Diacritical Marks Extended
-    (0x1DC0, 0x1DFF),  # Combining Diacritical Marks Supplement
-    (0x20D0, 0x20FF),  # Combining Diacritical Marks for Symbols
-    (0xFE20, 0xFE2F),  # Combining Half Marks
-)
+# Inners
+from ._constants import DIACRITIC_RANGES
 
 
 def is_diacritic_mark(character: str) -> bool:
@@ -20,7 +14,7 @@ def is_diacritic_mark(character: str) -> bool:
 
     # 1. A mark is recognized by the block it sits in
     code = ord(character)
-    return any(low <= code <= high for low, high in _DIACRITIC_RANGES)
+    return any(low <= code <= high for low, high in DIACRITIC_RANGES)
 
 
 _DESIGN_NOTES = """

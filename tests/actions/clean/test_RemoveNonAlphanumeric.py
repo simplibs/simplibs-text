@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import RemoveNonAlphanumeric
@@ -6,8 +7,7 @@ from simplibs.text.logic.clean import remove_non_alphanumeric
 SAMPLES = ['a-b c', 'abc', '\n!']
 
 
-def test_remove_non_alphanumeric_contract(subtests) -> None:
-    """Verify the execution and construction contract of the RemoveNonAlphanumeric action."""
+def test_remove_non_alphanumeric_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         RemoveNonAlphanumeric(keep_whitespace=False),
@@ -24,7 +24,6 @@ def test_remove_non_alphanumeric_contract(subtests) -> None:
 
 
 def test_remove_non_alphanumeric_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = RemoveNonAlphanumeric(keep_whitespace=False)
 
     for text in SAMPLES:

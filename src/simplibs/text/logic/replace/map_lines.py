@@ -1,8 +1,9 @@
 from collections.abc import Callable
 from simplibs.validate import validate_call
 # Outers
-from .._common.helpers import join_lines, split_lines
-from .._common.validations import raise_invalid_callback_result_error
+from .._commons import join_lines, split_lines
+# Inners
+from ._validations import raise_invalid_callback_result_error
 
 
 @validate_call

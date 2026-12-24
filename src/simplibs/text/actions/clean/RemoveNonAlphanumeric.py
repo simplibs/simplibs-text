@@ -7,6 +7,7 @@ RemoveNonAlphanumeric = create_action(
     remove_non_alphanumeric,
     main_param="text",
     class_name="RemoveNonAlphanumeric",
+    use_logging=False,
 )
 """Action wrapping `remove_non_alphanumeric` — keeps only letters and digits."""
 

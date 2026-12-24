@@ -7,6 +7,7 @@ ToPascalCase = create_action(
     to_pascal_case,
     main_param="text",
     class_name="ToPascalCase",
+    use_logging=False,
 )
 """Action wrapping `to_pascal_case` — writes every line in `PascalCase`."""
 

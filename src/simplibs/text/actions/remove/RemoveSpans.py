@@ -7,6 +7,7 @@ RemoveSpans = create_action(
     remove_spans,
     main_param="text",
     class_name="RemoveSpans",
+    use_logging=False,
 )
 """Action wrapping `remove_spans` — cuts the given character ranges out of the text flowing in."""
 

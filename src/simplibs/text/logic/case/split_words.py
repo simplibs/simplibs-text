@@ -1,6 +1,6 @@
 from simplibs.validate import validate_call
 # Inners
-from ._helpers import is_mark, starts_new_word
+from ._helpers import extract_words
 
 
 @validate_call
@@ -17,59 +17,26 @@ def split_words(text: str) -> list[str]:
         The words in their original letter case; no empty words.
     """
 
-    # 1. Walk through the characters; anything that is not a letter or a digit separates words
-    words: list[str] = []
-    current: list[str] = []
-    for index, char in enumerate(text):
-
-        # 1.1 A combining mark belongs to the letter before it; with no word open, it is dropped
-        if is_mark(char):
-            if current:
-                current.append(char)
-            continue
-
-        if not char.isalnum():
-            if current:
-                words.append("".join(current))
-                current = []
-            continue
-
-        # 1.2 Inside a run a capital may start a new word (fooBar, HTMLParser)
-        if current and starts_new_word(text, index):
-            words.append("".join(current))
-            current = []
-        current.append(char)
-
-    # 2. The last word
-    if current:
-        words.append("".join(current))
-
-    return words
+    # 1. The walk itself is a helper, shared with the case conversions
+    return extract_words(text)
 
 
 _DESIGN_NOTES = """
 # split_words — the Common Ground of All Naming Styles
 
 ## Purpose
-Every case conversion starts here: take the words out, then put them together
-the way the target style wants.
+The public way to take the words out of a text, so a caller with their own style
+(Title Case, `CONSTANT_CASE`) can put them together.
 
 ## Examples
 `"my_var-name"`, `"myVarName"`, `"MyVarName"`, `"my var name"` -> `["my", "var", "name"]`.
 `"HTTPServer2Go"` -> `["HTTP", "Server2", "Go"]`. `"don't"` -> `["don", "t"]`.
 
-## Any Script
-`isalnum`, `isupper` and `islower` are Unicode-aware, so `"příliš žlutý"` and
-`"PříšerněŽlutý"` split as expected. A script without letter case (Chinese) forms
-one word per run.
-
-## Combining Marks
-A mark is part of the word it follows, so `"हिंदी"` is one word, and a text with
-accents written as separate characters (`e` + `´`, as file names from some
-systems are) gives the same words as the same text with composed letters.
+## A Validated Shell
+The walk lives in `extract_words`. The argument is checked here, once; the case
+conversions call the helper directly, line by line, without a second check.
 
 ## Returns a List
 It is the one function of this package that does not return a text. It is still a
-fine pipeline step, and it is what a caller with their own style (Title Case,
-`CONSTANT_CASE`) builds on.
+fine pipeline step.
 """

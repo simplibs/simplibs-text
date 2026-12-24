@@ -23,5 +23,5 @@ A span counts characters of the text it was found in. A tool that reports bytes
 Whether a span fits is known only together with a text: `0 <= start <= end <=
 len(text)`. The type therefore checks the shape (two integers) and nothing
 more; `remove_spans` checks the fit and reports a bad span with the card
-`TEXT_SPAN_INVALID`. Like `Replacement`, it is a plain alias.
+`TEXT_SPAN_INVALID_ERROR`. Like `Replacement`, it is a plain alias.
 """

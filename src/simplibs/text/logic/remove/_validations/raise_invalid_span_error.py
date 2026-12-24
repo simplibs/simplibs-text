@@ -17,7 +17,7 @@ def raise_invalid_span_error(
 
     # 1. Raise structured ParamError wrapping a ValueError
     raise ParamError(
-        error_name="TEXT_SPAN_INVALID",
+        error_name="TEXT_SPAN_INVALID_ERROR",
         label=f"spans[{index}]",
         value=span,
         problem=(

@@ -1,3 +1,5 @@
+from typing import Any
+import pytest
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import Dedent
@@ -6,8 +8,7 @@ from simplibs.text.logic.remove import dedent
 SAMPLES = ['  a  \n\n  b  \n\n', 'plain', '']
 
 
-def test_dedent_contract(subtests) -> None:
-    """Verify the execution and construction contract of the Dedent action."""
+def test_dedent_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         Dedent(),
@@ -22,7 +23,6 @@ def test_dedent_contract(subtests) -> None:
 
 
 def test_dedent_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = Dedent()
 
     for text in SAMPLES:

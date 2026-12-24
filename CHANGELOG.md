@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.0] - 2026-12-24
+
+First stable release.
+
+### 🔄 Changed
+
+* Every error name ends with `_ERROR`: `TEXT_PATTERN_COMPILE_FAILED` is now
+  `TEXT_PATTERN_COMPILE_ERROR`; `TEXT_PATTERN_FLAGS_CONFLICT`, `TEXT_CALLBACK_RESULT_INVALID`,
+  `TEXT_SPAN_INVALID`, `TEXT_LINE_RANGE_INVALID`, `TEXT_TRUNCATE_LIMIT_MISSING` and
+  `TEXT_TEMPLATE_INVALID` got the ending added.
+* `remove_diacritics` touches Latin and Greek letters only; `й` and `ё` stay as they are.
+* `split_words` and the case conversions keep a plural `s` with its acronym (`IDs`, `URLs`).
+* The actions do not log (`use_logging=False`), so the processed text stays out of the logs.
+* `dedent` returns the same text when the lines share no indentation.
+* Minimum versions: `simplibs-exception` 1.3.0, `simplibs-validate` 1.1.0, `simplibs-actions` 1.0.0,
+  `simplibs-types` 1.0.0.
+
+### 🐛 Fixed
+
+* `remove_diacritics` no longer turns `≠` into `=` and other negated signs into plain ones.
+* A compiled `bytes` pattern is refused with a `ValidationError` instead of a bare `TypeError`.
+* A template such as `{line[x]}` gives the `TEXT_TEMPLATE_INVALID_ERROR` card instead of a bare
+  `TypeError`.
+
+---
+
 ## [0.2.0] - 2026-11-01
 
 ### ✨ Added
@@ -104,7 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 #### Exceptions
 
 * The library defines no exceptions of its own; a wrong call raises `ParamError` from `simplibs-exception`
-* Error names: `TEXT_CALLBACK_RESULT_INVALID`, `TEXT_LINE_RANGE_INVALID`, `TEXT_PATTERN_COMPILE_FAILED`, `TEXT_PATTERN_FLAGS_CONFLICT`, `TEXT_SPAN_INVALID`, `TEXT_TEMPLATE_INVALID`, `TEXT_TRUNCATE_LIMIT_MISSING`            <!-- EVERY name from the code, no more, no less -->
+* Error names: `TEXT_CALLBACK_RESULT_INVALID`, `TEXT_LINE_RANGE_INVALID`, `TEXT_PATTERN_COMPILE_FAILED`, `TEXT_PATTERN_FLAGS_CONFLICT`, `TEXT_SPAN_INVALID`, `TEXT_TEMPLATE_INVALID`, `TEXT_TRUNCATE_LIMIT_MISSING`            
 
 #### Package Layout
 

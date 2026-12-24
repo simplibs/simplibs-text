@@ -7,6 +7,7 @@ AddLineNumbers = create_action(
     add_line_numbers,
     main_param="text",
     class_name="AddLineNumbers",
+    use_logging=False,
 )
 """Action wrapping `add_line_numbers` — puts a number in front of every line."""
 

@@ -7,6 +7,7 @@ Wrap = create_action(
     wrap,
     main_param="text",
     class_name="Wrap",
+    use_logging=False,
 )
 """Action wrapping `wrap` — wraps lines that are longer than a width, keeping indentation."""
 

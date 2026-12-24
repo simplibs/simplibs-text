@@ -1,7 +1,7 @@
 from simplibs.validate import validate_call
 # Outers
 from ...annotations import LineNumber
-from .._common.helpers import join_lines, split_lines
+from .._commons import join_lines, split_lines
 # Inners
 from ._validations import raise_invalid_line_range_error
 

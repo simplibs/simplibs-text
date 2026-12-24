@@ -46,13 +46,11 @@ def _model(text: str, spans, drop_emptied_lines: bool) -> str:
         ("", [], ""),
     ],
 )
-def test_cut_spans_without_dropping_lines_is_a_plain_cut(text, spans, expected) -> None:
-    """With `drop_emptied_lines=False` lines are not looked at."""
+def test_cut_spans_without_dropping_lines_is_a_plain_cut(text: str, spans: list, expected: str) -> None:
     assert cut_spans(text, spans, False) == expected
 
 
 def test_cut_spans_without_dropping_lines_keeps_the_empty_line() -> None:
-    """The skeleton of the lines stays."""
     assert cut_spans("a\n# note\nb\n", [(2, 8)], False) == "a\n\nb\n"
 
 
@@ -72,8 +70,7 @@ def test_cut_spans_without_dropping_lines_keeps_the_empty_line() -> None:
     ],
     ids=["whole-line", "rest-of-line", "original-blank-stays", "indent-only-left", "joins-lines", "several-lines"],
 )
-def test_cut_spans_drops_only_the_lines_the_removal_emptied(text, spans, expected) -> None:
-    """A line that is blank BECAUSE of the removal goes; a line that was blank before stays."""
+def test_cut_spans_drops_only_the_lines_the_removal_emptied(text: str, spans: list, expected: str) -> None:
     assert cut_spans(text, spans, True) == expected
 
 
@@ -90,8 +87,7 @@ def test_cut_spans_drops_only_the_lines_the_removal_emptied(text, spans, expecte
     ],
     ids=["only-line", "only-line-closed", "last-line", "last-line-closed", "first-line", "first-then-blank", "everything"],
 )
-def test_cut_spans_handles_the_ends_of_the_text(text, spans, expected) -> None:
-    """The final newline stays when the last line stays; an emptied last line takes its newline with it."""
+def test_cut_spans_handles_the_ends_of_the_text(text: str, spans: list, expected: str) -> None:
     assert cut_spans(text, spans, True) == expected
 
 
@@ -99,18 +95,16 @@ def test_cut_spans_handles_the_ends_of_the_text(text, spans, expected) -> None:
     "text",
     ["", "a", "a\n", "\n", "a\n\nb\n", "  \n \t\nx", "a\n   \n", "\n\n\n"],
 )
-def test_cut_spans_without_spans_gives_back_the_text(text) -> None:
-    """With nothing removed no line counts as emptied, so blank lines are all kept."""
+def test_cut_spans_without_spans_gives_back_the_text(text: str) -> None:
     assert cut_spans(text, [], True) == text
 
 
 def test_cut_spans_works_with_a_nul_character_in_the_text() -> None:
-    """Positions need no reserved character, so any character may be in the text."""
+    # Positions need no reserved character, so NUL is an ordinary one
     assert cut_spans("a\x00b\x00\n", [(2, 3)], True) == "a\x00\x00\n"
 
 
 def test_cut_spans_matches_the_long_way_for_random_texts() -> None:
-    """Random texts and spans: the result equals the rule written out step by step."""
     rng = random.Random(1)
     alphabet = "ab \n\t\r#"
     for _ in range(3000):

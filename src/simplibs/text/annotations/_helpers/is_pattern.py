@@ -10,16 +10,21 @@ def is_pattern(value: str | re.Pattern | Regex | RegexPattern) -> bool:
         value: The candidate.
 
     Returns:
-        True for a non-empty `str`, a compiled `re.Pattern`, a `Regex` tree or a
-        `RegexPattern`; False for the empty string and for anything else.
+        True for a non-empty `str`, a compiled `re.Pattern` of text, a `Regex` tree
+        or a `RegexPattern`; False for the empty string, a `bytes` pattern and
+        anything else.
     """
 
     # 1. A text is a literal — the empty one would match between every two characters
     if isinstance(value, str):
         return value != ""
 
-    # 2. A compiled pattern, a `Regex` tree and a `RegexPattern` are taken as they are
-    return isinstance(value, (re.Pattern, Regex, RegexPattern))
+    # 2. A compiled pattern must search text; one compiled from `bytes` cannot
+    if isinstance(value, re.Pattern):
+        return isinstance(value.pattern, str)
+
+    # 3. A `Regex` tree and a `RegexPattern` are taken as they are
+    return isinstance(value, (Regex, RegexPattern))
 
 
 _DESIGN_NOTES = """

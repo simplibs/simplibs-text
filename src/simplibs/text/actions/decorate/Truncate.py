@@ -7,6 +7,7 @@ Truncate = create_action(
     truncate,
     main_param="text",
     class_name="Truncate",
+    use_logging=False,
 )
 """Action wrapping `truncate` — shortens the text to a number of lines and / or characters and says so."""
 

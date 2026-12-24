@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import RemoveSpans
@@ -6,8 +7,7 @@ from simplibs.text.logic.remove import remove_spans
 SAMPLES = ['abc', 'xy', '\nabc']
 
 
-def test_remove_spans_contract(subtests) -> None:
-    """Verify the execution and construction contract of the RemoveSpans action."""
+def test_remove_spans_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         RemoveSpans(spans=[(0, 1)]),
@@ -24,7 +24,6 @@ def test_remove_spans_contract(subtests) -> None:
 
 
 def test_remove_spans_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = RemoveSpans(spans=[(0, 1)])
 
     for text in SAMPLES:

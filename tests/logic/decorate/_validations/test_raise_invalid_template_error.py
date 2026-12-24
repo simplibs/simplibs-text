@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
@@ -14,9 +15,7 @@ from simplibs.text.logic.decorate._validations import raise_invalid_template_err
     ],
     ids=["KeyError", "IndexError", "ValueError", "AttributeError"],
 )
-def test_raise_invalid_template_error_contract(subtests, template, caught_exc) -> None:
-    """Verify raise_invalid_template_error produces a well-formed ParamError card."""
-
+def test_raise_invalid_template_error_contract(subtests: Any, template: str, caught_exc: Any) -> None:
     def raising_wrapper(rejected):
         raise_invalid_template_error(rejected, caught_exc)
 
@@ -25,7 +24,7 @@ def test_raise_invalid_template_error_contract(subtests, template, caught_exc) -
         raising_wrapper,
         invalid_params=(template,),
         exception_type=ParamError,
-        error_name="TEXT_TEMPLATE_INVALID",
+        error_name="TEXT_TEMPLATE_INVALID_ERROR",
         label="template",
         value=template,
         problem=(

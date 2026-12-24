@@ -1,7 +1,7 @@
 from simplibs.types import int_positive
 from simplibs.validate import validate_call
 # Outers
-from .._common.helpers import split_lines
+from .._commons import split_lines
 # Inners
 from ._validations import raise_missing_limit_error
 

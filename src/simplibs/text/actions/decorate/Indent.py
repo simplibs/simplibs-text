@@ -7,6 +7,7 @@ Indent = create_action(
     indent,
     main_param="text",
     class_name="Indent",
+    use_logging=False,
 )
 """Action wrapping `indent` — puts a prefix in front of every non-blank line."""
 

@@ -1,6 +1,6 @@
 from simplibs.validate import validate_call
-# Inners
-from ._helpers import has_category
+# Outers
+from .._commons import is_mark
 
 
 @validate_call
@@ -27,7 +27,7 @@ def remove_non_alphanumeric(
         if char.isalnum():
             kept.append(char)
             anchored = True
-        elif anchored and has_category(char, "M"):
+        elif anchored and is_mark(char):
             kept.append(char)
         elif keep_whitespace and char.isspace():
             kept.append(char)

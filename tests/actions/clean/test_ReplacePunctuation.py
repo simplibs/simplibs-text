@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import ReplacePunctuation
@@ -6,8 +7,7 @@ from simplibs.text.logic.clean import replace_punctuation
 SAMPLES = ['a,b', 'a b', '!']
 
 
-def test_replace_punctuation_contract(subtests) -> None:
-    """Verify the execution and construction contract of the ReplacePunctuation action."""
+def test_replace_punctuation_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         ReplacePunctuation(replacement="_"),
@@ -24,7 +24,6 @@ def test_replace_punctuation_contract(subtests) -> None:
 
 
 def test_replace_punctuation_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = ReplacePunctuation(replacement="_")
 
     for text in SAMPLES:

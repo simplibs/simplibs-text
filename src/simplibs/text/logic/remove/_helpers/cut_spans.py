@@ -1,7 +1,6 @@
 # Outers
 from ....annotations import Span
-# Outers
-from ..._common.helpers import is_blank
+from ..._commons import is_blank
 
 
 def cut_spans(

@@ -7,6 +7,7 @@ SqueezeBlankLines = create_action(
     squeeze_blank_lines,
     main_param="text",
     class_name="SqueezeBlankLines",
+    use_logging=False,
 )
 """Action wrapping `squeeze_blank_lines` — shortens runs of blank lines."""
 

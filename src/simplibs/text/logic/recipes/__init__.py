@@ -17,7 +17,7 @@ for most often.
 | `compact`            | Function | Strips line ends and removes every blank line.                        |
 
 ## The One Domain That Looks Sideways
-Every other domain imports only `_common`. A recipe is a COMBINATION of
+Every other domain imports only `_commons`. A recipe is a COMBINATION of
 functions, so it imports from `remove`; that is why it stands apart as the top
 layer of `logic` and nothing in `logic` imports it.
 """

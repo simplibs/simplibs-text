@@ -7,6 +7,7 @@ KeepLinesMatching = create_action(
     keep_lines_matching,
     main_param="text",
     class_name="KeepLinesMatching",
+    use_logging=False,
 )
 """Action wrapping `keep_lines_matching` — keeps only the lines that contain a match."""
 

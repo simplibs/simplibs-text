@@ -7,6 +7,7 @@ RemoveEmptyLines = create_action(
     remove_empty_lines,
     main_param="text",
     class_name="RemoveEmptyLines",
+    use_logging=False,
 )
 """Action wrapping `remove_empty_lines` — removes blank lines."""
 

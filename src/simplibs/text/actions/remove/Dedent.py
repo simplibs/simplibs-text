@@ -7,6 +7,7 @@ Dedent = create_action(
     dedent,
     main_param="text",
     class_name="Dedent",
+    use_logging=False,
 )
 """Action wrapping `dedent` — removes the indentation common to all non-blank lines."""
 

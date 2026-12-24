@@ -19,6 +19,7 @@ lines, a range of lines, the part between two markers.
 | `keep_line_range`      | Function | Keeps lines `start` to `end` (counted from 1, both included).    |
 | `keep_lines_matching`  | Function | Keeps whole lines that contain a match.                          |
 | `keep_matches`         | Function | Keeps only the matches themselves, joined with a separator.      |
+| `_validations` | Folder | The error card of `keep_line_range`. |
 
 ## Layering & Design
 - The mirror of `remove`: `keep_lines_matching` and `remove_lines_matching` split a text exactly in two.

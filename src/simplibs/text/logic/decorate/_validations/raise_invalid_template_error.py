@@ -15,7 +15,7 @@ def raise_invalid_template_error(
 
     # 1. Raise structured ParamError wrapping a ValueError
     raise ParamError(
-        error_name="TEXT_TEMPLATE_INVALID",
+        error_name="TEXT_TEMPLATE_INVALID_ERROR",
         label="template",
         value=template,
         problem=(

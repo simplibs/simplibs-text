@@ -7,6 +7,7 @@ TrimBlankEdges = create_action(
     trim_blank_edges,
     main_param="text",
     class_name="TrimBlankEdges",
+    use_logging=False,
 )
 """Action wrapping `trim_blank_edges` — removes blank lines at the start and at the end."""
 

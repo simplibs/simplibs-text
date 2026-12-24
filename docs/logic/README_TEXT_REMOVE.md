@@ -104,7 +104,7 @@ to remove in its own way (a regex, a parser, a tokenizer).
 
 **Raises:**
 
-* `ParamError` (`TEXT_SPAN_INVALID`): A span does not satisfy `0 <= start <= end <= len(text)`.
+* `ParamError` (`TEXT_SPAN_INVALID_ERROR`): A span does not satisfy `0 <= start <= end <= len(text)`.
 
 **Example usage:**
 
@@ -115,7 +115,7 @@ remove_spans("a\n# c\nb\n", [(2, 5)])                      # -> 'a\nb\n'    the 
 remove_spans("a\n# c\nb\n", [(2, 5)], drop_emptied_lines=False)   # -> 'a\n\nb\n'
 remove_spans("keep\n\nme\n", [(5, 5)])                     # -> 'keep\n\nme\n'   an empty span removes nothing, the blank line stays
 remove_spans("ab\n", [(0, 2), (2, 3)])                     # -> ''          touching spans become one
-remove_spans("ab", [(1, 5)])                               # raises ParamError (TEXT_SPAN_INVALID)
+remove_spans("ab", [(1, 5)])                               # -> raises: ParamError (TEXT_SPAN_INVALID_ERROR)
 
 # a multi-line docstring, cut out by its positions
 source = 'def f():\n    """doc\nmore"""\n    return 1\n'
@@ -128,10 +128,20 @@ remove_spans(source, [(start, end)])                       # -> 'def f():\n    r
 
 ```python
 @validate_call
-def remove_spans(text: str, spans: Sequence[Span], *, drop_emptied_lines: bool = True) -> str:
-    merged = normalize_spans(spans, len(text))        # check, drop empty ones, sort, merge
+def remove_spans(
+    text: str,
+    spans: Sequence[Span],
+    *,
+    drop_emptied_lines: bool = True,
+) -> str:
+    # 1. Check, sort and merge the spans
+    merged = normalize_spans(spans, len(text))
+
+    # 2. Nothing to remove — the very same text back
     if not merged:
-        return text                                   # nothing to remove — the very same text back
+        return text
+
+    # 3. Cut
     return cut_spans(text, merged, drop_emptied_lines)
 ```
 
@@ -168,8 +178,8 @@ Removes every match of a pattern from a text.
 
 **Raises:**
 
-* `ParamError` (`TEXT_PATTERN_COMPILE_FAILED`): The pattern or the flags cannot be compiled.
-* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT`): `flags` were given with a compiled pattern.
+* `ParamError` (`TEXT_PATTERN_COMPILE_ERROR`): The pattern or the flags cannot be compiled.
+* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`): `flags` were given with a compiled pattern.
 
 **Example usage:**
 
@@ -180,7 +190,7 @@ remove_matches("Abc xyz", "abc", flags=re.IGNORECASE)       # -> ' xyz'
 remove_matches("a # b\n", "# b")                            # -> 'a \n'        the rest of the line stays (see strip_trailing_spaces)
 remove_matches("x = 1\n", re.compile(r"a*"))                # -> 'x = 1\n'     an empty match removes nothing
 remove_matches("zzz", "a")                                  # -> 'zzz'         the very same text back
-remove_matches("a", re.compile("a"), flags=re.I)            # raises ParamError (TEXT_PATTERN_FLAGS_CONFLICT)
+remove_matches("a", re.compile("a"), flags=re.I)            # -> raises: ParamError (TEXT_PATTERN_FLAGS_CONFLICT_ERROR)
 
 remove_matches("a\n\n# c\nb\n", re.compile(r"#.*"))         # -> 'a\n\nb\n'   the comment-only line is gone, the original blank line stays
 remove_matches("print('a # b')  # c\n", re.compile(r"#.*")) # -> "print('a \n"   a pattern does not know about strings
@@ -190,11 +200,24 @@ remove_matches("print('a # b')  # c\n", re.compile(r"#.*")) # -> "print('a \n"  
 
 ```python
 @validate_call
-def remove_matches(text: str, pattern: Pattern, *, flags: int = 0, drop_emptied_lines: bool = True) -> str:
-    compiled = compile_pattern(pattern, flags)                                        # one door for every kind of pattern
-    spans = normalize_spans([m.span() for m in compiled.finditer(text)], len(text))  # empty matches are dropped here
+def remove_matches(
+    text: str,
+    pattern: Pattern,
+    *,
+    flags: int = 0,
+    drop_emptied_lines: bool = True,
+) -> str:
+    # 1. One compiled pattern whatever form came in
+    compiled = compile_pattern(pattern, flags)
+
+    # 2. Where the matches are; empty matches are dropped by normalize_spans
+    spans = normalize_spans([match.span() for match in compiled.finditer(text)], len(text))
+
+    # 3. Nothing matched — the very same text back
     if not spans:
         return text
+
+    # 4. Cut
     return cut_spans(text, spans, drop_emptied_lines)
 ```
 
@@ -225,8 +248,8 @@ only a part of it.
 
 **Raises:**
 
-* `ParamError` (`TEXT_PATTERN_COMPILE_FAILED`): The pattern or the flags cannot be compiled.
-* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT`): `flags` were given with a compiled pattern.
+* `ParamError` (`TEXT_PATTERN_COMPILE_ERROR`): The pattern or the flags cannot be compiled.
+* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`): `flags` were given with a compiled pattern.
 
 **Example usage:**
 
@@ -241,12 +264,23 @@ remove_lines_matching("a\nb\n", "a")                                  # -> 'b\n'
 
 ```python
 @validate_call
-def remove_lines_matching(text: str, pattern: Pattern, *, flags: int = 0) -> str:
+def remove_lines_matching(
+    text: str,
+    pattern: Pattern,
+    *,
+    flags: int = 0,
+) -> str:
+    # 1. One compiled pattern whatever form came in
     compiled = compile_pattern(pattern, flags)
+
+    # 2. Keep the lines without a match
     lines, has_end = split_lines(text)
     kept = [line for line in lines if not compiled.search(line)]
+
+    # 3. Nothing matched — the very same text back
     if len(kept) == len(lines):
-        return text                                   # nothing matched — the very same text back
+        return text
+
     return join_lines(kept, has_end)
 ```
 
@@ -285,10 +319,14 @@ remove_empty_lines(" \n\n")              # -> ''
 ```python
 @validate_call
 def remove_empty_lines(text: str) -> str:
+    # 1. Keep the lines that have something on them
     lines, has_end = split_lines(text)
     kept = [line for line in lines if not is_blank(line)]
+
+    # 2. Nothing removed — the very same text back
     if len(kept) == len(lines):
         return text
+
     return join_lines(kept, has_end)
 ```
 
@@ -325,10 +363,14 @@ strip_trailing_spaces("a\u00a0\nb\x0c")        # -> 'a\xa0\nb\x0c'  only spaces 
 ```python
 @validate_call
 def strip_trailing_spaces(text: str) -> str:
+    # 1. Strip each line; only spaces and tabs, so other characters stay as they are
     lines, has_end = split_lines(text)
     stripped = [line.rstrip(" \t") for line in lines]
+
+    # 2. Nothing changed — the very same text back
     if stripped == lines:
         return text
+
     return join_lines(stripped, has_end)
 ```
 
@@ -369,15 +411,23 @@ squeeze_blank_lines("a\n   \n\nb\n")             # -> 'a\n   \nb\n'  the first l
 
 ```python
 @validate_call
-def squeeze_blank_lines(text: str, max_consecutive: int_non_negative = 1) -> str:
+def squeeze_blank_lines(
+    text: str,
+    max_consecutive: int_non_negative = 1,
+) -> str:
+    # 1. Count the blank lines in a row and keep only as many as allowed
     lines, has_end = split_lines(text)
-    kept, run = [], 0
+    kept: list[str] = []
+    run = 0
     for line in lines:
-        run = run + 1 if is_blank(line) else 0          # blank lines in a row
+        run = run + 1 if is_blank(line) else 0
         if run <= max_consecutive:
             kept.append(line)
+
+    # 2. Nothing removed — the very same text back
     if len(kept) == len(lines):
         return text
+
     return join_lines(kept, has_end)
 ```
 
@@ -416,6 +466,7 @@ trim_blank_edges("\n\n")                 # -> ''
 ```python
 @validate_call
 def trim_blank_edges(text: str) -> str:
+    # 1. Find the first and the last line with something on it
     lines, has_end = split_lines(text)
     first = 0
     while first < len(lines) and is_blank(lines[first]):
@@ -423,8 +474,11 @@ def trim_blank_edges(text: str) -> str:
     last = len(lines)
     while last > first and is_blank(lines[last - 1]):
         last -= 1
+
+    # 2. Nothing trimmed — the very same text back
     if first == 0 and last == len(lines):
         return text
+
     return join_lines(lines[first:last], has_end)
 ```
 
@@ -444,13 +498,15 @@ Removes the indentation that every non-blank line has in common.
 
 **Returns:**
 
-* `str`: The text moved to the left. Whitespace-only lines become empty lines.
+* `str`: The text moved to the left, whitespace-only lines emptied. With no common indentation the
+  same text is returned.
 
 **Example usage:**
 
 ```python
 dedent("    def f():\n        return 1\n")   # -> 'def f():\n    return 1\n'   the body of a function cut out of a class
 dedent("    a\n   \n    b\n")                # -> 'a\n\nb\n'                  the whitespace-only line is ignored, then emptied
+dedent("a\n   \n")                            # -> 'a\n   \n'                  nothing in common: the very same text back
 dedent("  a\n b\n")                          # -> ' a\nb\n'                  only the common one space goes
 dedent("\ta\n    b\n")                       # -> '\ta\n    b\n'             a tab and spaces are different characters: nothing in common
 ```
@@ -460,12 +516,20 @@ dedent("\ta\n    b\n")                       # -> '\ta\n    b\n'             a t
 ```python
 @validate_call
 def dedent(text: str) -> str:
-    return textwrap.dedent(text)                      # the standard library already does exactly this
+    # 1. The indentation of every line that has something on it
+    lines, _ = split_lines(text)
+    leads = [line[:len(line) - len(line.lstrip(" \t"))] for line in lines if not is_blank(line)]
+
+    # 2. Nothing in common — the very same text back
+    if not os.path.commonprefix(leads):
+        return text
+
+    # 3. The standard library does the move
+    return textwrap.dedent(text)
 ```
 
-`textwrap.dedent` turns whitespace-only lines into empty lines and ignores them when it looks for the
-common indentation. That is intended and not hidden: the result of `dedent` on an already flush-left
-text that has such lines is **not** byte-identical to the input.
+`textwrap.dedent` turns whitespace-only lines into empty lines even when there is nothing to remove,
+so `dedent` calls it only when the other lines really share an indentation.
 
 [▲ Back to top](#-table-of-contents)
 
@@ -477,12 +541,16 @@ These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.
 the package defines no exceptions of its own. The card's `label` names the offending parameter and
 its `value` is what was given.
 
-| Error name                    | Wraps        | Raised by                                    | Fix                                                                    |
-|-------------------------------|--------------|----------------------------------------------|------------------------------------------------------------------------|
-| `TEXT_SPAN_INVALID`           | `ValueError` | `remove_spans`                               | Measure the spans on exactly this text; measure again if it was changed |
-| `TEXT_PATTERN_COMPILE_FAILED` | `ValueError` | `remove_matches`, `remove_lines_matching`    | Check the pattern and the flags; pass plain text as a `str` to search it literally |
-| `TEXT_PATTERN_FLAGS_CONFLICT` | `ValueError` | `remove_matches`, `remove_lines_matching`    | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=`        |
+| Error name                          | Wraps        | Raised by                                 | Fix                                                                                                 |
+|-------------------------------------|--------------|-------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `TEXT_SPAN_INVALID_ERROR`           | `ValueError` | `remove_spans`                            | Measure the spans on exactly this text; measure again if it was changed                             |
+| `TEXT_PATTERN_COMPILE_ERROR`        | `ValueError` | `remove_matches`, `remove_lines_matching` | Check the pattern and the flags; pass plain text as a `str` to search it literally                  |
+| `TEXT_PATTERN_FLAGS_CONFLICT_ERROR` | `ValueError` | `remove_matches`, `remove_lines_matching` | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=` |
 
 An argument of the wrong type is a `ValidationError` from `@validate_call` and never reaches these.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logicremove--take-something-away)

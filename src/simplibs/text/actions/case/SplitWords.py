@@ -7,6 +7,7 @@ SplitWords = create_action(
     split_words,
     main_param="text",
     class_name="SplitWords",
+    use_logging=False,
 )
 """Action wrapping `split_words` — splits the text into its words (a `list[str]`)."""
 

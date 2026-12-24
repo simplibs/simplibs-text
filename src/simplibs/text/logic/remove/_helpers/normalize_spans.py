@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 # Outers
 from ....annotations import Span
-# Inners
 from .._validations import raise_invalid_span_error
 
 
@@ -17,9 +16,6 @@ def normalize_spans(
 
     Returns:
         Sorted spans that neither overlap nor touch. Empty spans are dropped.
-
-    Raises:
-        ParamError: If a span does not satisfy `0 <= start <= end <= text_length`.
     """
 
     # 1. Check every span and drop the empty ones (nothing to remove, nothing emptied)

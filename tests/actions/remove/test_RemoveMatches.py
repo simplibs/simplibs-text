@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import RemoveMatches
@@ -6,8 +7,7 @@ from simplibs.text.logic.remove import remove_matches
 SAMPLES = ['axb', 'abc', 'x\nx\n']
 
 
-def test_remove_matches_contract(subtests) -> None:
-    """Verify the execution and construction contract of the RemoveMatches action."""
+def test_remove_matches_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         RemoveMatches(pattern="x"),
@@ -24,7 +24,6 @@ def test_remove_matches_contract(subtests) -> None:
 
 
 def test_remove_matches_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = RemoveMatches(pattern="x")
 
     for text in SAMPLES:

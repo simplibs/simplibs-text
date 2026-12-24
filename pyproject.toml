@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simplibs-text"
-version = "0.2.0"
+version = "1.0.0"
 description = "Small, safe steps that turn one text into another: remove, keep, replace and decorate parts of it, clean its characters and convert between naming styles — as plain functions and as pipeline actions."
 readme = "README.md"
 license = "MIT"
@@ -27,21 +27,23 @@ keywords = [
     "developer-tools",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Text Processing",
 ]
 dependencies = [
-    "simplibs-exception>=1.1.4",                  # structured cards (ParamError) for every wrong call
-    "simplibs-validate>=0.3.2",                   # @validate_call on the public functions
-    "simplibs-actions>=0.2.2",                    # create_action behind simplibs.text.actions
-    "simplibs-types>=0.2.0",                      # int_positive and int_non_negative for widths and counts
-    "simplibs-regex>=0.4.0",                      # the Regex tree accepted as a Pattern
+    "simplibs-exception>=1.3.0",                  # structured cards (ParamError) for every wrong call
+    "simplibs-validate>=1.1.0",                   # @validate_call on the public functions
+    "simplibs-actions>=1.0.0",                    # create_action behind simplibs.text.actions
+    "simplibs-types>=1.0.0",                      # int_positive and int_non_negative for widths and counts
+    "simplibs-regex>=1.0.0",                      # the Regex tree accepted as a Pattern
 ]
 
 [[project.authors]]
@@ -62,6 +64,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["__DOC__", "docs", "dist", "build"]
 pythonpath = ["src"]
 addopts = "-v -rs"                                # -rs lists every skipped test with its reason
 
@@ -72,6 +75,7 @@ source = ["simplibs.text"]
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
+fail_under = 100
 
 [tool.setuptools.packages.find]
 where = ["src"]

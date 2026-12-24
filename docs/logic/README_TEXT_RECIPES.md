@@ -79,9 +79,14 @@ cleanup_whitespace("a\nb\n")                          # -> 'a\nb\n'           al
 ```python
 @validate_call
 def cleanup_whitespace(text: str) -> str:
-    cleaned = strip_trailing_spaces(text)             # line ends first: a line of spaces becomes an empty line
-    cleaned = squeeze_blank_lines(cleaned, 1)         # one blank line between blocks, never more
-    return trim_blank_edges(cleaned)                  # a clean start and a clean end
+    # 1. Line ends first, so a line of spaces counts as a blank line in the next step
+    cleaned = strip_trailing_spaces(text)
+
+    # 2. One blank line between blocks, never more
+    cleaned = squeeze_blank_lines(cleaned, 1)
+
+    # 3. A clean start and a clean end
+    return trim_blank_edges(cleaned)
 ```
 
 The same chain exists as the preset `CLEANUP_WHITESPACE`:
@@ -118,8 +123,11 @@ compact("a\nb\n")                                     # -> 'a\nb\n'           al
 ```python
 @validate_call
 def compact(text: str) -> str:
-    compacted = strip_trailing_spaces(text)           # line ends
-    return remove_empty_lines(compacted)              # no blank lines at all — this covers the edges too
+    # 1. Line ends
+    compacted = strip_trailing_spaces(text)
+
+    # 2. No blank lines at all — this also covers the start and the end of the text
+    return remove_empty_lines(compacted)
 ```
 
 There is no third step: after `remove_empty_lines` no blank line is left, so there is nothing at the
@@ -137,3 +145,7 @@ value to report. An argument of the wrong type is a `ValidationError` from `@val
 reaches the body.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logicrecipes--ready-made-combinations)

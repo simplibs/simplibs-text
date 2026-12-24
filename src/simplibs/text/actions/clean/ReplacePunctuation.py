@@ -7,6 +7,7 @@ ReplacePunctuation = create_action(
     replace_punctuation,
     main_param="text",
     class_name="ReplacePunctuation",
+    use_logging=False,
 )
 """Action wrapping `replace_punctuation` — replaces every punctuation character with a text."""
 

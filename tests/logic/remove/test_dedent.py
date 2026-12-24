@@ -13,27 +13,23 @@ from simplibs.text.logic.remove import dedent
     ],
     ids=["same", "deeper-line", "final-newline", "tabs", "blank-line-ignored"],
 )
-def test_dedent_removes_the_common_indentation(text, expected) -> None:
-    """The least indented line decides how much goes."""
+def test_dedent_removes_the_common_indentation(text: str, expected: str) -> None:
     assert dedent(text) == expected
 
 
 def test_dedent_whitespace_only_lines_become_empty() -> None:
-    """They do not count towards the common indentation and are emptied."""
     assert dedent("  a\n   \n  b") == "a\n\nb"
 
 
-def test_dedent_empties_whitespace_only_lines_even_when_there_is_nothing_to_remove() -> None:
-    """The one case where `dedent` is not byte-identical on a flush-left text (see its design notes)."""
-    assert dedent("a\n  \nb") == "a\n\nb"
-
-
 def test_dedent_a_tab_and_spaces_have_no_common_indentation() -> None:
-    """They are different characters, so nothing is removed."""
     assert dedent("\ta\n    b") == "\ta\n    b"
 
 
 @pytest.mark.parametrize("text", ["", "a", "a\nb\n", "\n"])
-def test_dedent_a_flush_left_text_is_unchanged(text) -> None:
-    """Nothing to remove."""
+def test_dedent_a_flush_left_text_is_unchanged(text: str) -> None:
     assert dedent(text) == text
+
+
+@pytest.mark.parametrize("text", ["a\n   \n", "a\n  b\n \t \n", "   ", "\ta\n  b\n  \n"])
+def test_dedent_with_nothing_in_common_returns_the_same_text(text: str) -> None:
+    assert dedent(text) is text

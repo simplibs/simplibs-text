@@ -7,6 +7,7 @@ ToKebabCase = create_action(
     to_kebab_case,
     main_param="text",
     class_name="ToKebabCase",
+    use_logging=False,
 )
 """Action wrapping `to_kebab_case` — writes every line in `kebab-case`."""
 

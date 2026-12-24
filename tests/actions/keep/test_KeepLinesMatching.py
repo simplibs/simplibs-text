@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import KeepLinesMatching
@@ -6,8 +7,7 @@ from simplibs.text.logic.keep import keep_lines_matching
 SAMPLES = ['a\nb\nab', 'b', 'a\n']
 
 
-def test_keep_lines_matching_contract(subtests) -> None:
-    """Verify the execution and construction contract of the KeepLinesMatching action."""
+def test_keep_lines_matching_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         KeepLinesMatching(pattern="a"),
@@ -25,7 +25,6 @@ def test_keep_lines_matching_contract(subtests) -> None:
 
 
 def test_keep_lines_matching_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = KeepLinesMatching(pattern="a")
 
     for text in SAMPLES:

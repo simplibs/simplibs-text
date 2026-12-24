@@ -6,8 +6,7 @@ from simplibs.text.logic.clean import remove_punctuation, replace_punctuation
     "text, expected",
     [("a,b.c", "a b c"), ("a-b_c", "a b c"), ("(x)", " x "), ("\u201cq\u201d", " q ")],
 )
-def test_replace_punctuation_default_is_a_space(text, expected) -> None:
-    """Every punctuation character becomes one space."""
+def test_replace_punctuation_default_is_a_space(text: str, expected: str) -> None:
     assert replace_punctuation(text) == expected
 
 
@@ -15,19 +14,16 @@ def test_replace_punctuation_default_is_a_space(text, expected) -> None:
     "replacement, expected",
     [("", "ab"), ("_", "a_b"), ("--", "a--b"), ("\\1", "a\\1b"), ("\n", "a\nb")],
 )
-def test_replace_punctuation_the_replacement_is_used_literally(replacement, expected) -> None:
-    """Whatever it is, including an empty text."""
+def test_replace_punctuation_the_replacement_is_used_literally(replacement: str, expected: str) -> None:
     assert replace_punctuation("a,b", replacement) == expected
 
 
 @pytest.mark.parametrize("text", ["", "a b", "a,b", "a-b\nc.", "x(y)z", "\u00abq\u00bb!"])
-def test_replace_punctuation_with_an_empty_replacement_equals_remove_punctuation(text) -> None:
-    """The two functions never disagree."""
+def test_replace_punctuation_with_an_empty_replacement_equals_remove_punctuation(text: str) -> None:
     assert replace_punctuation(text, "") == remove_punctuation(text)
 
 
 @pytest.mark.parametrize("text", ["a+b", "$5", "a b", ""])
-def test_replace_punctuation_nothing_to_replace_gives_the_very_same_text(text) -> None:
-    """The same object comes back."""
+def test_replace_punctuation_nothing_to_replace_gives_the_very_same_text(text: str) -> None:
     probe = "".join(list(text))
     assert replace_punctuation(probe) is probe

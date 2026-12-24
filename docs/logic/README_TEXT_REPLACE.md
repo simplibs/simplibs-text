@@ -26,7 +26,7 @@ it gets the whole `re.Match`, so named groups and positions are all available (s
 
 Text steps work with text, so a function given to these two must return a `str` on **every path**
 (an empty one is fine). Anything else — typically `None` from a function with a forgotten `return`
-— is a `ParamError` card (`TEXT_CALLBACK_RESULT_INVALID`) that says where it happened ("line 3",
+— is a `ParamError` card (`TEXT_CALLBACK_RESULT_INVALID_ERROR`) that says where it happened ("line 3",
 "the match at 12"), not a crash somewhere inside `re`.
 
 ## A note on empty matches
@@ -82,9 +82,9 @@ Replaces the matches of a pattern by a literal text or by the result of a functi
 
 **Raises:**
 
-* `ParamError` (`TEXT_PATTERN_COMPILE_FAILED`): The pattern or the flags cannot be compiled.
-* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT`): `flags` were given with a compiled pattern.
-* `ParamError` (`TEXT_CALLBACK_RESULT_INVALID`): The function returned something other than a `str`.
+* `ParamError` (`TEXT_PATTERN_COMPILE_ERROR`): The pattern or the flags cannot be compiled.
+* `ParamError` (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`): `flags` were given with a compiled pattern.
+* `ParamError` (`TEXT_CALLBACK_RESULT_INVALID_ERROR`): The function returned something other than a `str`.
 
 **Example usage:**
 
@@ -104,26 +104,38 @@ replace_matches("x\ny\n", "y", "")                   # -> 'x\n\n'      the match
 replace_matches("a\nb", re.compile("^", re.M), "> ")   # -> '> a\n> b'    an empty match is replaced: a prefix on every line
 replace_matches("a\nb\n", re.compile("^", re.M), "> ") # -> '> a\n> b\n> '   …and `^` also matches after the final newline
 replace_matches("same", "zzz", "-")                  # -> 'same'       the very same text back
-replace_matches("a", "a", lambda m: None)            # raises ParamError (TEXT_CALLBACK_RESULT_INVALID): "... returned NoneType for the match at 0."
+replace_matches("a", "a", lambda m: None)            # -> raises: ParamError (TEXT_CALLBACK_RESULT_INVALID_ERROR): "... returned NoneType for the match at 0."
 ```
 
 **Under the hood:**
 
 ```python
 @validate_call
-def replace_matches(text, pattern, replacement, *, flags=0, count=0) -> str:
+def replace_matches(
+    text: str,
+    pattern: Pattern,
+    replacement: Replacement,
+    *,
+    flags: int = 0,
+    count: int_non_negative = 0,
+) -> str:
+    # 1. One compiled pattern whatever form came in
     compiled = compile_pattern(pattern, flags)
 
+    # 2. A text is put in as it is; a function is called for every match and checked
     if isinstance(replacement, str):
-        def substitute(match):                        # a text goes in as it is …
+        def substitute(match: re.Match) -> str:
             return replacement
     else:
-        def substitute(match):                        # … a function is called for every match and checked
+        def substitute(match: re.Match) -> str:
             result = replacement(match)
             if not isinstance(result, str):
-                raise_invalid_callback_result_error(replacement, result, f"the match at {match.start()}")
+                raise_invalid_callback_result_error(
+                    replacement, result, f"the match at {match.start()}"
+                )
             return result
 
+    # 3. Replace; nothing matched means the very same text back
     replaced = compiled.sub(substitute, text, count=count)
     return text if replaced == text else replaced
 ```
@@ -153,7 +165,7 @@ Applies a function to every line.
 
 **Raises:**
 
-* `ParamError` (`TEXT_CALLBACK_RESULT_INVALID`): The function returned something other than a `str`.
+* `ParamError` (`TEXT_CALLBACK_RESULT_INVALID_ERROR`): The function returned something other than a `str`.
 
 **Example usage:**
 
@@ -163,24 +175,30 @@ map_lines("  a\nb", "[{}]".format)                     # -> '[  a]\n[b]'        
 map_lines("a\n\nb\n", lambda line: line.strip() or "-")   # -> 'a\n-\nb\n'      blank lines are lines too
 map_lines("a\nb\n", lambda line: line + "\n" + line)   # -> 'a\na\nb\nb\n'      a returned "\n" is used as it is: one line becomes two
 map_lines("", str.upper)                               # -> ''
-map_lines("a\nb\n", lambda line: None if line == "b" else line)   # raises ParamError (TEXT_CALLBACK_RESULT_INVALID): "... returned NoneType for line 2."
+map_lines("a\nb\n", lambda line: None if line == "b" else line)   # -> raises: ParamError (TEXT_CALLBACK_RESULT_INVALID_ERROR): "... returned NoneType for line 2."
 ```
 
 **Under the hood:**
 
 ```python
 @validate_call
-def map_lines(text: str, func: Callable[[str], str]) -> str:
+def map_lines(
+    text: str,
+    func: Callable[[str], str],
+) -> str:
+    # 1. Call the function on every line and check what comes back
     lines, has_end = split_lines(text)
-    mapped = []
+    mapped: list[str] = []
     for number, line in enumerate(lines, start=1):
         result = func(line)
         if not isinstance(result, str):
             raise_invalid_callback_result_error(func, result, f"line {number}")
         mapped.append(result)
 
+    # 2. Nothing changed — the very same text back
     if mapped == lines:
-        return text                                   # nothing changed — the very same text back
+        return text
+
     return join_lines(mapped, has_end)
 ```
 
@@ -198,12 +216,16 @@ These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.
 the package defines no exceptions of its own. The card's `label` names the offending parameter (for
 the function it is `result of '<function name>'`) and its `value` is what was given.
 
-| Error name                     | Wraps        | Raised by                       | Fix                                                                       |
-|--------------------------------|--------------|---------------------------------|---------------------------------------------------------------------------|
-| `TEXT_PATTERN_COMPILE_FAILED`  | `ValueError` | `replace_matches`               | Check the pattern and the flags; pass plain text as a `str` to search it literally |
-| `TEXT_PATTERN_FLAGS_CONFLICT`  | `ValueError` | `replace_matches`               | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=`           |
-| `TEXT_CALLBACK_RESULT_INVALID` | `TypeError`  | `replace_matches`, `map_lines`  | Return a `str` on every path of the function, including "nothing to change" |
+| Error name                           | Wraps        | Raised by                      | Fix                                                                                                 |
+|--------------------------------------|--------------|--------------------------------|-----------------------------------------------------------------------------------------------------|
+| `TEXT_PATTERN_COMPILE_ERROR`         | `ValueError` | `replace_matches`              | Check the pattern and the flags; pass plain text as a `str` to search it literally                  |
+| `TEXT_PATTERN_FLAGS_CONFLICT_ERROR`  | `ValueError` | `replace_matches`              | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=` |
+| `TEXT_CALLBACK_RESULT_INVALID_ERROR` | `TypeError`  | `replace_matches`, `map_lines` | Return a `str` on every path of the function, including "nothing to change"                         |
 
 An argument of the wrong type is a `ValidationError` from `@validate_call` and never reaches these.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logicreplace--change-parts-of-the-text)

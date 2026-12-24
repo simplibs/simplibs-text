@@ -1,6 +1,6 @@
 from simplibs.validate import validate_call
 # Outers
-from .._common.helpers import join_lines, split_lines
+from .._commons import join_lines, split_lines
 
 
 @validate_call

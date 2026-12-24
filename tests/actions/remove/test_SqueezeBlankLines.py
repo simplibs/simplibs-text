@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import SqueezeBlankLines
@@ -6,8 +7,7 @@ from simplibs.text.logic.remove import squeeze_blank_lines
 SAMPLES = ['a\n\n\n\nb', 'a\nb', '']
 
 
-def test_squeeze_blank_lines_contract(subtests) -> None:
-    """Verify the execution and construction contract of the SqueezeBlankLines action."""
+def test_squeeze_blank_lines_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         SqueezeBlankLines(max_consecutive=2),
@@ -24,7 +24,6 @@ def test_squeeze_blank_lines_contract(subtests) -> None:
 
 
 def test_squeeze_blank_lines_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = SqueezeBlankLines(max_consecutive=2)
 
     for text in SAMPLES:

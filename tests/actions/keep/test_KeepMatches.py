@@ -1,3 +1,4 @@
+from typing import Any
 import re
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
@@ -7,8 +8,7 @@ from simplibs.text.logic.keep import keep_matches
 SAMPLES = ['a1b22', 'none', '']
 
 
-def test_keep_matches_contract(subtests) -> None:
-    """Verify the execution and construction contract of the KeepMatches action."""
+def test_keep_matches_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         KeepMatches(pattern=re.compile(r"\d+")),
@@ -25,7 +25,6 @@ def test_keep_matches_contract(subtests) -> None:
 
 
 def test_keep_matches_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = KeepMatches(pattern=re.compile(r"\d+"))
 
     for text in SAMPLES:

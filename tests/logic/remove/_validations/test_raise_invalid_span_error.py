@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
@@ -14,9 +15,7 @@ from simplibs.text.logic.remove._validations import raise_invalid_span_error
         ((0, 1), 0, 0),
     ],
 )
-def test_raise_invalid_span_error_contract(subtests, span, index, text_length) -> None:
-    """Verify raise_invalid_span_error produces a well-formed ParamError card."""
-
+def test_raise_invalid_span_error_contract(subtests: Any, span: tuple, index: int, text_length: int) -> None:
     def raising_wrapper(rejected):
         raise_invalid_span_error(rejected, index, text_length)
 
@@ -25,7 +24,7 @@ def test_raise_invalid_span_error_contract(subtests, span, index, text_length) -
         raising_wrapper,
         invalid_params=(span,),
         exception_type=ParamError,
-        error_name="TEXT_SPAN_INVALID",
+        error_name="TEXT_SPAN_INVALID_ERROR",
         label=f"spans[{index}]",
         value=span,
         problem=(

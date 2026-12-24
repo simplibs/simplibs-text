@@ -1,33 +1,45 @@
-from .remove.RemoveSpans import RemoveSpans
-from .remove.RemoveMatches import RemoveMatches
-from .remove.RemoveLinesMatching import RemoveLinesMatching
-from .remove.RemoveEmptyLines import RemoveEmptyLines
-from .remove.StripTrailingSpaces import StripTrailingSpaces
-from .remove.SqueezeBlankLines import SqueezeBlankLines
-from .remove.TrimBlankEdges import TrimBlankEdges
-from .remove.Dedent import Dedent
-from .keep.KeepMatches import KeepMatches
-from .keep.KeepLinesMatching import KeepLinesMatching
-from .keep.KeepLineRange import KeepLineRange
-from .keep.KeepBetween import KeepBetween
-from .replace.ReplaceMatches import ReplaceMatches
-from .replace.MapLines import MapLines
-from .decorate.AddLineNumbers import AddLineNumbers
-from .decorate.Indent import Indent
-from .decorate.Truncate import Truncate
-from .decorate.Wrap import Wrap
-from .clean.NormalizeUnicode import NormalizeUnicode
-from .clean.RemoveDiacritics import RemoveDiacritics
-from .clean.KeepAscii import KeepAscii
-from .clean.RemovePunctuation import RemovePunctuation
-from .clean.ReplacePunctuation import ReplacePunctuation
-from .clean.RemoveSymbols import RemoveSymbols
-from .clean.RemoveNonAlphanumeric import RemoveNonAlphanumeric
-from .case.SplitWords import SplitWords
-from .case.ToSnakeCase import ToSnakeCase
-from .case.ToKebabCase import ToKebabCase
-from .case.ToCamelCase import ToCamelCase
-from .case.ToPascalCase import ToPascalCase
+from .remove import (
+    RemoveSpans,
+    RemoveMatches,
+    RemoveLinesMatching,
+    RemoveEmptyLines,
+    StripTrailingSpaces,
+    SqueezeBlankLines,
+    TrimBlankEdges,
+    Dedent,
+)
+from .keep import (
+    KeepMatches,
+    KeepLinesMatching,
+    KeepLineRange,
+    KeepBetween,
+)
+from .replace import (
+    ReplaceMatches,
+    MapLines,
+)
+from .decorate import (
+    AddLineNumbers,
+    Indent,
+    Truncate,
+    Wrap,
+)
+from .clean import (
+    NormalizeUnicode,
+    RemoveDiacritics,
+    KeepAscii,
+    RemovePunctuation,
+    ReplacePunctuation,
+    RemoveSymbols,
+    RemoveNonAlphanumeric,
+)
+from .case import (
+    SplitWords,
+    ToSnakeCase,
+    ToKebabCase,
+    ToCamelCase,
+    ToPascalCase,
+)
 
 
 __all__ = [
@@ -101,9 +113,6 @@ so a mirrored variant (`RemoveMatchesFrom(text=...)(pattern)`) would have no use
 The only action whose result is not a text. It ends a text pipeline; whatever
 follows must accept a `list[str]`.
 
-## Logging
-All actions use the default logging of `create_action`.
-
 ## Async
 All are synchronous actions; in an async pipeline they run through the usual
 `acall` path of `simplibs-actions`.
@@ -122,4 +131,8 @@ libraries; the sub-packages below export by plain imports.
 | `decorate` | Actions | `AddLineNumbers`, `Indent`, `Truncate`, `Wrap` |
 | `clean` | Actions | `NormalizeUnicode`, `RemoveDiacritics`, `KeepAscii`, `RemovePunctuation`, `ReplacePunctuation`, `RemoveSymbols`, `RemoveNonAlphanumeric` |
 | `case` | Actions | `SplitWords`, `ToSnakeCase`, `ToKebabCase`, `ToCamelCase`, `ToPascalCase` |
+
+## Logging
+Every action is created with `use_logging=False`. A log record would carry the
+processed text, which may be private; logging is the application's decision.
 """

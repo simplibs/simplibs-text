@@ -15,32 +15,28 @@ from simplibs.text.logic.clean import remove_symbols
     ],
     ids=["math", "currency-and-less", "ascii-symbols", "euro", "copyright", "emoji", "less-or-equal"],
 )
-def test_remove_symbols_removes_the_symbol_family(text, expected) -> None:
-    """Math, currency, modifier and other symbols, emoji included."""
+def test_remove_symbols_removes_the_symbol_family(text: str, expected: str) -> None:
     assert remove_symbols(text) == expected
 
 
 @pytest.mark.parametrize("text", ["a-b", "a_b", "Hello, world!", "(x)", "\u00abx\u00bb"])
-def test_remove_symbols_punctuation_survives(text) -> None:
-    """Punctuation is another family (`remove_punctuation`)."""
+def test_remove_symbols_punctuation_survives(text: str) -> None:
     assert remove_symbols(text) == text
 
 
 def test_remove_symbols_the_joiners_of_a_compound_emoji_stay_behind() -> None:
-    """The invisible zero-width joiners are not symbols themselves."""
+    # The zero-width joiners are not symbols themselves
     family = "\U0001f468\u200d\U0001f469\u200d\U0001f467"
     assert remove_symbols(f"a{family}b") == "a\u200d\u200db"
 
 
 @pytest.mark.parametrize("text", ["abc 123", "", "a-b", "\u00e9\n"])
-def test_remove_symbols_nothing_to_remove_gives_the_very_same_text(text) -> None:
-    """The same object comes back."""
+def test_remove_symbols_nothing_to_remove_gives_the_very_same_text(text: str) -> None:
     probe = "".join(list(text))
     assert remove_symbols(probe) is probe
 
 
 def test_remove_symbols_a_plus_survives_remove_punctuation_but_not_remove_symbols() -> None:
-    """The two functions are a deliberate split."""
     from simplibs.text.logic.clean import remove_punctuation
 
     assert remove_punctuation("a+b") == "a+b"

@@ -7,6 +7,7 @@ StripTrailingSpaces = create_action(
     strip_trailing_spaces,
     main_param="text",
     class_name="StripTrailingSpaces",
+    use_logging=False,
 )
 """Action wrapping `strip_trailing_spaces` — removes spaces and tabs from the ends of lines."""
 

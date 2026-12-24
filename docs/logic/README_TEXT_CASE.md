@@ -32,6 +32,7 @@ start a new word:
 |-----------------------------------------------------|------------------------------|-------------------------------------------|
 | after a lowercase letter or a digit, before a capital | a new word begins            | `fooBar` → `foo`, `Bar`; `v2Beta` → `v2`, `Beta` |
 | the last capital of an acronym followed by lowercase  | the acronym ends before it   | `HTMLParser` → `HTML`, `Parser`           |
+| a plural `s` right after an acronym                 | stays with the acronym       | `getUserIDs` → `get`, `User`, `IDs`       |
 | between a letter and a digit                          | **no** boundary              | `utf8`, `base64`, `2fa` stay whole        |
 | a combining mark                                      | stays with the letter before it | `cafe` + `´` + `Bar` → `café`, `Bar` (the accent is invisible to the rules above); `हिंदी` is one word |
 | any other character                                   | separator                    | `don't` → `don`, `t`                      |
@@ -102,6 +103,7 @@ split_words("myVarName")            # -> ['my', 'Var', 'Name']
 split_words("MyVarName")            # -> ['My', 'Var', 'Name']
 split_words("my var name")          # -> ['my', 'var', 'name']
 split_words("HTMLParser")           # -> ['HTML', 'Parser']
+split_words("getUserIDs")           # -> ['get', 'User', 'IDs']
 split_words("HTTPServer2Go")        # -> ['HTTP', 'Server2', 'Go']
 split_words("v2Beta")               # -> ['v2', 'Beta']
 split_words("utf8 base64")          # -> ['utf8', 'base64']
@@ -123,28 +125,45 @@ split_words("--")                   # -> []
 ```python
 @validate_call
 def split_words(text: str) -> list[str]:
-    words, current = [], []
+    # 1. The walk itself is a helper, shared with the case conversions
+    return extract_words(text)
+
+
+def extract_words(text: str) -> list[str]:
+    # 1. Walk through the characters; anything that is not a letter or a digit separates words
+    words: list[str] = []
+    current: list[str] = []
     for index, char in enumerate(text):
-        if is_mark(char):                             # a combining mark belongs to the letter before it
+
+        # 1.1 A combining mark belongs to the letter before it; with no word open, it is dropped
+        if is_mark(char):
             if current:
-                current.append(char)                  # (with no word open, it is dropped)
+                current.append(char)
             continue
-        if not char.isalnum():                        # anything but a letter or a digit separates words
+
+        if not char.isalnum():
             if current:
-                words.append("".join(current)); current = []
+                words.append("".join(current))
+                current = []
             continue
-        if current and starts_new_word(text, index):  # inside a run a capital may start a new word
-            words.append("".join(current)); current = []
+
+        # 1.2 Inside a run a capital may start a new word (fooBar, HTMLParser)
+        if current and starts_new_word(text, index):
+            words.append("".join(current))
+            current = []
         current.append(char)
+
+    # 2. The last word
     if current:
         words.append("".join(current))
+
     return words
 ```
 
 `starts_new_word` is the only place that knows where `camelCase` falls apart: it answers `False`
 unless the character is a capital, `True` after a lowercase letter or a digit (`fooBar`, `v2Beta`),
 and `True` for the last capital of an acronym that is followed by a lowercase letter (`HTMLParser`
-splits before `P`). Both neighbours are judged **past any combining marks**, so a word written with
+splits before `P`) — except a lone plural `s` (`IDs`, `URLs`), which stays with its acronym. Both neighbours are judged **past any combining marks**, so a word written with
 separate accents (`cafe` + `´` + `Bar`) splits where `café` + `Bar` does. `is_mark` is true for the
 Unicode categories Mn, Mc and Me — every mark, in any script — unlike `is_diacritic_mark` in
 [`clean`](README_TEXT_CLEAN.md), which knows only the accent blocks because `remove_diacritics` must
@@ -184,6 +203,7 @@ to_snake_case("a\n\n---\nb\n")                             # -> 'a\n\n---\nb\n' 
 ```python
 @validate_call
 def to_snake_case(text: str) -> str:
+    # 1. Words in lowercase, joined into one name per line
     return convert_lines(text, lambda words: "_".join(word.lower() for word in words))
 ```
 
@@ -216,6 +236,7 @@ to_kebab_case("MyVarName\nmy_var_name")    # -> 'my-var-name\nmy-var-name'    tw
 ```python
 @validate_call
 def to_kebab_case(text: str) -> str:
+    # 1. Words in lowercase, joined into one name per line
     return convert_lines(text, lambda words: "-".join(word.lower() for word in words))
 ```
 
@@ -250,11 +271,14 @@ to_camel_case("  my_name\nother name\n")   # -> '  myName\notherName\n'
 
 ```python
 def _join_camel(words: list[str]) -> str:
+    # 1. First word small, the rest as in PascalCase
     first, *rest = words
     return first.lower() + "".join(word[:1].upper() + word[1:].lower() for word in rest)
 
+
 @validate_call
 def to_camel_case(text: str) -> str:
+    # 1. One name per line
     return convert_lines(text, _join_camel)
 ```
 
@@ -290,6 +314,7 @@ to_pascal_case("a b")                      # -> 'AB'                see "one-let
 ```python
 @validate_call
 def to_pascal_case(text: str) -> str:
+    # 1. Every word with a capital first letter, joined without a separator
     return convert_lines(text, lambda words: "".join(word[:1].upper() + word[1:].lower() for word in words))
 ```
 
@@ -300,21 +325,31 @@ def to_pascal_case(text: str) -> str:
 ## The shared body: `convert_lines`
 
 The four conversions differ only in **how the words are put together**; everything else lives in one
-internal function, so they cannot drift apart:
+internal function, so they cannot drift apart. It takes the words of a line from `extract_words`, the
+walk that also stands behind `split_words`:
 
 ```python
-def convert_lines(text: str, join_words: Callable[[list[str]], str]) -> str:
+def convert_lines(
+    text: str,
+    join_words: Callable[[list[str]], str],
+) -> str:
+    # 1. Line by line, so a text with many lines stays a text with many lines
     lines, has_end = split_lines(text)
-    converted = []
+    converted: list[str] = []
     for line in lines:
-        words = split_words(line)
+        words = extract_words(line)
         if not words:
-            converted.append(line)                    # blank, or punctuation only: kept as it is
+            converted.append(line)
             continue
-        lead = line[:len(line) - len(line.lstrip())]  # the indentation is not part of the name
+
+        # 1.1 The indentation is not part of the name and stays
+        lead = line[:len(line) - len(line.lstrip())]
         converted.append(lead + join_words(words))
+
+    # 2. Nothing changed — the very same text back
     if converted == lines:
-        return text                                   # nothing changed — the very same text back
+        return text
+
     return join_lines(converted, has_end)
 ```
 
@@ -327,3 +362,7 @@ invalid value to report. An argument of the wrong type is a `ValidationError` fr
 and never reaches the body.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logiccase--naming-styles)

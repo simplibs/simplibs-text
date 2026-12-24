@@ -3,8 +3,9 @@ from simplibs.types import int_non_negative
 from simplibs.validate import validate_call
 # Outers
 from ...annotations import Pattern, Replacement
-from .._common.helpers import compile_pattern
-from .._common.validations import raise_invalid_callback_result_error
+from .._commons import compile_pattern
+# Inners
+from ._validations import raise_invalid_callback_result_error
 
 
 @validate_call

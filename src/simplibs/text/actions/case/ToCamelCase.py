@@ -7,6 +7,7 @@ ToCamelCase = create_action(
     to_camel_case,
     main_param="text",
     class_name="ToCamelCase",
+    use_logging=False,
 )
 """Action wrapping `to_camel_case` — writes every line in `camelCase`."""
 

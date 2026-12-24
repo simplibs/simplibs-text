@@ -1,6 +1,6 @@
 from simplibs.validate import validate_call
 # Inners
-from ._conversion import convert_lines
+from ._helpers import convert_lines
 
 
 @validate_call

@@ -7,6 +7,7 @@ RemoveSymbols = create_action(
     remove_symbols,
     main_param="text",
     class_name="RemoveSymbols",
+    use_logging=False,
 )
 """Action wrapping `remove_symbols` — removes symbol characters (currency, math signs, emoji)."""
 

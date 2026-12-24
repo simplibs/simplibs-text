@@ -7,6 +7,7 @@ KeepLineRange = create_action(
     keep_line_range,
     main_param="text",
     class_name="KeepLineRange",
+    use_logging=False,
 )
 """Action wrapping `keep_line_range` — keeps the lines from `start` to `end`."""
 

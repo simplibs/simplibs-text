@@ -21,8 +21,9 @@ whatever style the text uses and put together in the wanted one.
 | `to_kebab_case`  | Function | Writes each line in `kebab-case`.                               |
 | `to_pascal_case` | Function | Writes each line in `PascalCase`.                               |
 | `to_snake_case`  | Function | Writes each line in `snake_case`.                               |
+| `_helpers`       | Folder   | The walk through the words and the shared step of the conversions. |
 
 ## Layering & Design
-- Layers go left to right: `_helpers` -> `split_words` -> `_conversion` -> `to_*`.
+- Layers go left to right: `_helpers` -> `split_words` and `to_*`.
 - All four conversions share `convert_lines` and differ only in how words are joined.
 """

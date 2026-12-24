@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import NormalizeUnicode
@@ -6,8 +7,7 @@ from simplibs.text.logic.clean import normalize_unicode
 SAMPLES = ['\xe9', 'abc', '']
 
 
-def test_normalize_unicode_contract(subtests) -> None:
-    """Verify the execution and construction contract of the NormalizeUnicode action."""
+def test_normalize_unicode_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         NormalizeUnicode(form="NFD"),
@@ -24,7 +24,6 @@ def test_normalize_unicode_contract(subtests) -> None:
 
 
 def test_normalize_unicode_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = NormalizeUnicode(form="NFD")
 
     for text in SAMPLES:

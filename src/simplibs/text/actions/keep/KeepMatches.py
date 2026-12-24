@@ -7,6 +7,7 @@ KeepMatches = create_action(
     keep_matches,
     main_param="text",
     class_name="KeepMatches",
+    use_logging=False,
 )
 """Action wrapping `keep_matches` — keeps only the matches of a pattern, joined with a separator."""
 

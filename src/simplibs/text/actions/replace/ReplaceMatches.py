@@ -7,6 +7,7 @@ ReplaceMatches = create_action(
     replace_matches,
     main_param="text",
     class_name="ReplaceMatches",
+    use_logging=False,
 )
 """Action wrapping `replace_matches` — replaces the matches of a pattern by a text or by a function's result."""
 

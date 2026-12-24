@@ -7,6 +7,7 @@ RemovePunctuation = create_action(
     remove_punctuation,
     main_param="text",
     class_name="RemovePunctuation",
+    use_logging=False,
 )
 """Action wrapping `remove_punctuation` — removes punctuation characters."""
 

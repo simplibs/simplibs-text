@@ -21,7 +21,7 @@ def count_lines_with(text: str, pattern: Pattern) -> int:
     return len(keep_lines_matching(text, pattern).splitlines())
 
 count_lines_with("a\nb\na\n", "a")            # -> 2
-count_lines_with("a\nb\na\n", "")             # raises ValidationError — an empty pattern matches everywhere
+count_lines_with("a\nb\na\n", "")             # -> raises: ValidationError — an empty pattern matches everywhere
 ```
 
 The same annotations are what the actions use for their constructor options, so a mistake is caught
@@ -106,7 +106,7 @@ Pattern = Annotated[str | re.Pattern | Regex | RegexPattern, is_pattern]
 ```python
 remove_matches(text, "# TODO")                 # fine — a literal
 remove_matches(text, re.compile(r"#.*"))       # fine — a regex, on purpose
-remove_matches(text, "")                       # raises ValidationError
+remove_matches(text, "")                       # -> raises: ValidationError
 keep_between(text, "<body>", "</body>")        # fine — start and end are both a Pattern
 ```
 
@@ -118,9 +118,11 @@ of nothing. Better to fail at the signature.
 Making the data literal means a stray `.` or `(` is never a surprise, and regex enters only through
 `re.compile(...)`, a `Regex` tree or a `RegexPattern` — visibly, on purpose.
 
+**Text only.** A compiled pattern of `bytes` is refused: the functions work on `str`.
+
 **Flags.** `flags=` belongs to the forms that are not compiled yet (`str`, `Regex`). A `re.Pattern`
 and a `RegexPattern` already carry theirs, so `flags=` with them is refused with a
-`TEXT_PATTERN_FLAGS_CONFLICT` card instead of being silently ignored.
+`TEXT_PATTERN_FLAGS_CONFLICT_ERROR` card instead of being silently ignored.
 
 <details>
 <summary>🔍 Under the hood</summary>
@@ -131,13 +133,17 @@ def is_pattern(value: str | re.Pattern | Regex | RegexPattern) -> bool:
     if isinstance(value, str):
         return value != ""
 
-    # 2. A compiled pattern, a `Regex` tree and a `RegexPattern` are taken as they are
-    return isinstance(value, (re.Pattern, Regex, RegexPattern))
+    # 2. A compiled pattern must search text; one compiled from `bytes` cannot
+    if isinstance(value, re.Pattern):
+        return isinstance(value.pattern, str)
+
+    # 3. A `Regex` tree and a `RegexPattern` are taken as they are
+    return isinstance(value, (Regex, RegexPattern))
 ```
 
 The predicate only answers "is this the right kind of thing". Whether a `Regex` tree renders into a
 valid pattern is known only after rendering, and that is reported by the library itself with its own
-card (`TEXT_PATTERN_COMPILE_FAILED`). A `RegexPattern` built with `lazy=True` is compiled on first use,
+card (`TEXT_PATTERN_COMPILE_ERROR`). A `RegexPattern` built with `lazy=True` is compiled on first use,
 so its own card (from `simplibs-regex`) appears then, not here.
 
 </details>
@@ -165,7 +171,7 @@ LineNumber = Annotated[int, is_line_number]
 
 ```python
 keep_line_range(text, 10, 20)                  # fine
-keep_line_range(text, 0)                       # raises ValidationError — there is no line 0
+keep_line_range(text, 0)                       # -> raises: ValidationError — there is no line 0
 KeepLineRange(start=5, end=None)               # fine — `end` may also be None: "to the last line"
 ```
 
@@ -218,7 +224,7 @@ replace_matches("a \\1 b", "\\1", "X")                                          
 replace_matches("2026-10-28", re.compile(r"(\d+)-(\d+)-(\d+)"),
                 lambda m: f"{m.group(3)}.{m.group(2)}.{m.group(1)}")                    # -> '28.10.2026'
 replace_matches("a1b22", re.compile(r"(?P<n>\d+)"), lambda m: "<" + m.group("n") + ">")  # -> 'a<1>b<22>'
-replace_matches("a", "a", lambda m: None)      # raises ParamError (TEXT_CALLBACK_RESULT_INVALID) — the function must return a str
+replace_matches("a", "a", lambda m: None)      # -> raises: ParamError (TEXT_CALLBACK_RESULT_INVALID_ERROR) — the function must return a str
 ```
 
 **Why it is not `Annotated`.** There is nothing to check beyond the type: any `str` is fine,
@@ -264,7 +270,7 @@ def cut_found(text: str, found: Sequence[Span]) -> str:    # your own function t
 
 **Why it is only a type.** Whether a span fits is known only together with a text:
 `0 <= start <= end <= len(text)`. So `Span` checks the shape (two integers) and nothing more;
-`remove_spans` checks the fit and reports a bad span with a `TEXT_SPAN_INVALID` card.
+`remove_spans` checks the fit and reports a bad span with a `TEXT_SPAN_INVALID_ERROR` card.
 
 **Why it is not `Annotated`.** Like `Replacement`: there is nothing to check beyond the type.
 
@@ -300,10 +306,14 @@ UnicodeForm = Literal["NFC", "NFD", "NFKC", "NFKD"]
 ```python
 normalize_unicode("e\u0301")                   # -> 'é'      the default form is "NFC"
 normalize_unicode("\ufb01 ² Ａ", "NFKC")       # -> 'fi 2 A'
-normalize_unicode("é", "nfc")                  # raises ValidationError — a typo fails at the signature
+normalize_unicode("é", "nfc")                  # -> raises: ValidationError — a typo fails at the signature
 ```
 
 **Why a `Literal`.** A typo (`"nfc"`, `"NFC "`) fails at the signature, not deep inside
 `unicodedata`; and an editor completes the four values for you.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../README.md#-annotations--types-for-your-signatures)

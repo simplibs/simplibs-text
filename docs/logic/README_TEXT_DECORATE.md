@@ -74,8 +74,8 @@ line.
 
 **Raises:**
 
-* `ParamError` (`TEXT_TEMPLATE_INVALID`): The template cannot be filled in (an unknown field, an
-  unclosed brace, a positional field such as `{0}`).
+* `ParamError` (`TEXT_TEMPLATE_INVALID_ERROR`): The template cannot be filled in (an unknown field, an
+  unclosed brace, a positional field such as `{0}`, an index into a field such as `{line[x]}`).
 
 **Example usage:**
 
@@ -88,24 +88,36 @@ add_line_numbers("a\n\nb\n", template="{number}| {line}")      # -> '1| a\n2| \n
 add_line_numbers("a\nb\n", template="{number:03d} {line}")     # -> '001 a\n002 b\n'
 add_line_numbers("a{x}\n")                             # -> '1: a{x}\n'     braces inside the TEXT are safe
 add_line_numbers("")                                   # -> ''
-add_line_numbers("a", template="{x}")                  # raises ParamError (TEXT_TEMPLATE_INVALID)
+add_line_numbers("a", template="{x}")                  # -> raises: ParamError (TEXT_TEMPLATE_INVALID_ERROR)
 ```
 
 **Under the hood:**
 
 ```python
 @validate_call
-def add_line_numbers(text, *, start=1, template="{number:>{width}}: {line}", width=None) -> str:
+def add_line_numbers(
+    text: str,
+    *,
+    start: int_non_negative = 1,
+    template: str = "{number:>{width}}: {line}",
+    width: int_positive | None = None,
+) -> str:
+    # 1. Try the template once, so a mistake is reported even for a short text
     try:
-        template.format(number=start, line="", width=1)         # try the template once: a mistake is reported even for a short text
-    except (KeyError, IndexError, ValueError, AttributeError) as caught_exc:
+        template.format(number=start, line="", width=1)
+    except (KeyError, IndexError, ValueError, AttributeError, TypeError) as caught_exc:
         raise_invalid_template_error(template, caught_exc)
 
+    # 2. The width that fits the last number, unless the caller chose one
     lines, has_end = split_lines(text)
     field_width = width or len(str(start + max(len(lines) - 1, 0)))
 
-    numbered = [template.format(number=start + i, line=line, width=field_width)
-                for i, line in enumerate(lines)]
+    # 3. Number every line, blank ones too
+    numbered = [
+        template.format(number=start + index, line=line, width=field_width)
+        for index, line in enumerate(lines)
+    ]
+
     return join_lines(numbered, has_end)
 ```
 
@@ -150,14 +162,22 @@ dedent(indent("def f():\n    x\n\n    y\n"))   # -> 'def f():\n    x\n\n    y\n'
 
 ```python
 @validate_call
-def indent(text: str, prefix: str | int_non_negative = "    ") -> str:
+def indent(
+    text: str,
+    prefix: str | int_non_negative = "    ",
+) -> str:
+    # 1. A number means that many spaces
     if isinstance(prefix, int):
-        prefix = " " * prefix                         # a number means that many spaces
-    if prefix == "":
-        return text                                   # nothing to add — the very same text back
+        prefix = " " * prefix
 
+    # 2. Nothing to add — the very same text back
+    if prefix == "":
+        return text
+
+    # 3. Prefix the lines that have something on them
     lines, has_end = split_lines(text)
     indented = [line if is_blank(line) else prefix + line for line in lines]
+
     return join_lines(indented, has_end)
 ```
 
@@ -192,7 +212,7 @@ At least one of `max_lines` and `max_chars` is required; both may be given.
 
 **Raises:**
 
-* `ParamError` (`TEXT_TRUNCATE_LIMIT_MISSING`): Neither `max_lines` nor `max_chars` was given.
+* `ParamError` (`TEXT_TRUNCATE_LIMIT_MISSING_ERROR`): Neither `max_lines` nor `max_chars` was given.
 
 **Example usage:**
 
@@ -205,27 +225,42 @@ truncate("1\n2\n3\n", max_lines=2, marker="")          # -> '1\n2'              
 truncate("1\n2\n3\n", max_lines=3)                     # -> '1\n2\n3\n'              it fits: the very same text back
 truncate("abc\n", max_chars=3)                       # -> 'abc\n… (truncated)'    the final newline counts, so nothing visible is missing but the marker is added
 truncate("abc\n", max_chars=4)                       # -> 'abc\n'                 …and with one more character it fits
-truncate("a long text")                                # raises ParamError (TEXT_TRUNCATE_LIMIT_MISSING)
+truncate("a long text")                                # -> raises: ParamError (TEXT_TRUNCATE_LIMIT_MISSING_ERROR)
 ```
 
 **Under the hood:**
 
 ```python
 @validate_call
-def truncate(text, *, max_lines=None, max_chars=None, marker="… (truncated)") -> str:
+def truncate(
+    text: str,
+    *,
+    max_lines: int_positive | None = None,
+    max_chars: int_positive | None = None,
+    marker: str = "… (truncated)",
+) -> str:
+    # 1. A limit is required
     if max_lines is None and max_chars is None:
-        raise_missing_limit_error()                   # without a limit there is nothing to truncate to
+        raise_missing_limit_error()
 
-    shortened, was_cut = text, False
-    if max_lines is not None:                         # lines first
+    # 2. Lines first
+    shortened = text
+    was_cut = False
+    if max_lines is not None:
         lines, _ = split_lines(text)
         if len(lines) > max_lines:
-            shortened, was_cut = "\n".join(lines[:max_lines]), True
-    if max_chars is not None and len(shortened) > max_chars:     # then characters
-        shortened, was_cut = shortened[:max_chars], True
+            shortened = "\n".join(lines[:max_lines])
+            was_cut = True
 
+    # 3. Then characters
+    if max_chars is not None and len(shortened) > max_chars:
+        shortened = shortened[:max_chars]
+        was_cut = True
+
+    # 4. Fits as it is — the very same text back
     if not was_cut:
         return text
+
     return shortened + ("\n" + marker if marker else "")
 ```
 
@@ -277,20 +312,39 @@ wrap("a very long first line here\n\nsecond\n", 10)    # -> 'a very\nlong first\
 
 ```python
 @validate_call
-def wrap(text: str, width: int_positive = 80, *, break_long_words: bool = False) -> str:
+def wrap(
+    text: str,
+    width: int_positive = 80,
+    *,
+    break_long_words: bool = False,
+) -> str:
+    # 1. Wrap line by line; a line that fits (or is blank) is not touched at all
     lines, has_end = split_lines(text)
-    wrapped = []
+    wrapped: list[str] = []
     for line in lines:
         if len(line) <= width or is_blank(line):
-            wrapped.append(line)                      # a line that fits (or is blank) is not touched at all
+            wrapped.append(line)
             continue
-        lead = line[:len(line) - len(line.lstrip())]  # the continuation lines get the same indentation
-        wrapped.append(textwrap.fill(line.strip(), width=width,
-                                     initial_indent=lead, subsequent_indent=lead,
-                                     break_long_words=break_long_words, break_on_hyphens=False,
-                                     expand_tabs=False, replace_whitespace=False))
+
+        # 1.1 The continuation lines get the same indentation as the first
+        lead = line[:len(line) - len(line.lstrip())]
+        wrapped.append(
+            textwrap.fill(
+                line.strip(),
+                width=width,
+                initial_indent=lead,
+                subsequent_indent=lead,
+                break_long_words=break_long_words,
+                break_on_hyphens=False,
+                expand_tabs=False,
+                replace_whitespace=False,
+            )
+        )
+
+    # 2. Nothing wrapped — the very same text back
     if wrapped == lines:
         return text
+
     return join_lines(wrapped, has_end)
 ```
 
@@ -309,12 +363,16 @@ These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.
 the package defines no exceptions of its own. The card's `label` names the offending parameter and
 its `value` is what was given.
 
-| Error name                    | Wraps        | Raised by          | Fix                                                                               |
-|-------------------------------|--------------|--------------------|-----------------------------------------------------------------------------------|
-| `TEXT_TEMPLATE_INVALID`       | `ValueError` | `add_line_numbers` | Use only `{number}`, `{line}` and `{width}`, e.g. `'{number:>{width}}: {line}'`; write a literal brace as `{{` or `}}` |
-| `TEXT_TRUNCATE_LIMIT_MISSING` | `ValueError` | `truncate`         | Pass `max_lines=...`, `max_chars=...`, or both                                    |
+| Error name                          | Wraps        | Raised by          | Fix                                                                                                                    |
+|-------------------------------------|--------------|--------------------|------------------------------------------------------------------------------------------------------------------------|
+| `TEXT_TEMPLATE_INVALID_ERROR`       | `ValueError` | `add_line_numbers` | Use only `{number}`, `{line}` and `{width}`, e.g. `'{number:>{width}}: {line}'`; write a literal brace as `{{` or `}}` |
+| `TEXT_TRUNCATE_LIMIT_MISSING_ERROR` | `ValueError` | `truncate`         | Pass `max_lines=...`, `max_chars=...`, or both                                                                         |
 
 `indent` and `wrap` define no errors of their own. An argument of the wrong type — a zero `width`, a
 negative `max_lines` — is a `ValidationError` from `@validate_call` and never reaches these.
 
 [▲ Back to top](#-table-of-contents)
+
+---
+
+[⬅️ Back to main README](../../README.md#-logicdecorate--add-to-or-reshape-the-text)

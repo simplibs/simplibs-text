@@ -1,3 +1,4 @@
+from typing import Any
 from simplibs.actions.testing import assert_action
 from simplibs.exception import ValidationError
 from simplibs.text.actions import Indent
@@ -6,8 +7,7 @@ from simplibs.text.logic.decorate import indent
 SAMPLES = ['a\nb', '  x', '']
 
 
-def test_indent_contract(subtests) -> None:
-    """Verify the execution and construction contract of the Indent action."""
+def test_indent_contract(subtests: Any) -> None:
     assert_action(
         subtests,
         Indent(prefix=2),
@@ -24,7 +24,6 @@ def test_indent_contract(subtests) -> None:
 
 
 def test_indent_gives_what_the_function_gives() -> None:
-    """The action is the function in a pipeline step: same text in, same result out."""
     action = Indent(prefix=2)
 
     for text in SAMPLES:
