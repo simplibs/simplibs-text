@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.keep import keep_between
 
 
@@ -8,6 +9,7 @@ KeepBetween = create_action(
     main_param="text",
     class_name="KeepBetween",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `keep_between` — keeps the parts between a start marker and an end marker."""
 

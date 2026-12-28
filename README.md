@@ -54,7 +54,9 @@ final newline of the file disappears, a comment-only line leaves an empty hole a
 * **Every error is a card.** A wrong call is a `ParamError` from
   [`simplibs-exception`](https://pypi.org/project/simplibs-exception/) with a name starting with
   `TEXT_`, what was given, what was expected and how to fix it.
-* **Layers that only look left.** `annotations` ← `logic/_commons` ← the `logic/` domains ←
+* **One `except` for the whole library.** `except SimplibsTextError` catches the cards and the refused
+  arguments, of the functions and of the actions.
+* **Layers that only look left.** `exceptions` ← `annotations` ← `logic/_commons` ← the `logic/` domains ←
   `recipes` ← `actions` ← `presets` — every layer imports only from those before it, and the
   domains of `logic/` never import each other.
 
@@ -154,6 +156,7 @@ preview(source_text)                                      # lines 10–60, numbe
 
 ```
 src/simplibs/text/
+├── exceptions/           ◄── The mark of the library (SimplibsTextError)
 ├── annotations/          ◄── Named types for signatures (Pattern, Replacement, LineNumber, Span, UnicodeForm)
 ├── logic/                ◄── The functional core — plain functions, no Action knowledge
 │   ├── remove/           ◄── remove_spans, remove_matches, remove_lines_matching, remove_empty_lines, ...
@@ -348,11 +351,26 @@ a predicate that `@validate_call` checks; `Replacement`, `Span`  and `UnicodeFor
 
 ## ⚠️ Exceptions
 
-The library defines no exceptions of its own. A wrong call is a structured
-[`simplibs.exception`](https://pypi.org/project/simplibs-exception/) `ParamError` card with a name
-starting with `TEXT_`; the card's `label` names the offending parameter and its `value` is what was
-given. An argument of the wrong type — or an empty `str` as a pattern — is a `ValidationError` raised
-by `@validate_call` before the function runs.
+The library defines one exception of its own, `SimplibsTextError`: the mark that every error it raises for you
+carries. A wrong call is a structured [`simplibs.exception`](https://pypi.org/project/simplibs-exception/)
+`ParamError` card with a name starting with `TEXT_`; the card's `label` names the offending parameter
+and its `value` is what was given. An argument of the wrong type — or an empty `str` as a pattern — is
+a `ValidationError` raised by `@validate_call` before the function runs.
+
+```python
+from simplibs.text import SimplibsTextError, truncate
+
+try:
+    truncate("a very long text")          # no limit given
+except SimplibsTextError as error:
+    print(error.error_name)               # -> TEXT_TRUNCATE_LIMIT_MISSING_ERROR
+```
+
+`except SimplibsTextError` catches the cards below and the refused arguments, of the functions and of the
+actions. It does **not** catch a missing or extra argument (a plain `TypeError` of Python), an error
+raised inside a function of yours (`map_lines`, `replace_matches`), or the error `simplibs-regex`
+raises for a `RegexPattern` built with `lazy=True` whose pattern cannot be compiled. The built-in a
+card wraps (`ValueError`, `TypeError`) still catches it too.
 
 | Error name                           | Class        | Wraps        | Raised when                                                                                          |
 |--------------------------------------|--------------|--------------|------------------------------------------------------------------------------------------------------|

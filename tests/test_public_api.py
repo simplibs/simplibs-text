@@ -54,10 +54,12 @@ EXPECTED: set[str] = {
     "Replacement",
     "Span",
     "UnicodeForm",
+    # exceptions
+    "SimplibsTextError",
 }
 
 # The sub-packages of the root: besides the public names the package shows only these.
-SUBPACKAGES: set[str] = {"actions", "annotations", "logic", "presets"}
+SUBPACKAGES: set[str] = {"actions", "annotations", "exceptions", "logic", "presets"}
 
 # The functions of the root.
 CALLABLES: tuple[str, ...] = (
@@ -171,6 +173,7 @@ ORIGINS: dict[str, str] = {
     "Replacement": "annotations",
     "Span": "annotations",
     "UnicodeForm": "annotations",
+    "SimplibsTextError": "exceptions",
 }
 
 

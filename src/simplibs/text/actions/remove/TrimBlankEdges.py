@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.remove import trim_blank_edges
 
 
@@ -8,6 +9,7 @@ TrimBlankEdges = create_action(
     main_param="text",
     class_name="TrimBlankEdges",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `trim_blank_edges` — removes blank lines at the start and at the end."""
 

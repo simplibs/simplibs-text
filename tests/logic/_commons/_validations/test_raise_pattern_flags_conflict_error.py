@@ -1,6 +1,7 @@
 from typing import Any
 import re
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic._commons._validations import raise_pattern_flags_conflict_error
@@ -31,7 +32,7 @@ def test_raise_pattern_flags_conflict_error_contract(subtests: Any, source: str,
             "Put the flags into the pattern: re.compile(source, flags) or RegexPattern(tree, flags=...).",
             "Or pass the pattern as a str or a Regex tree and keep flags=...",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 

@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.remove import remove_spans
 
 
@@ -8,6 +9,7 @@ RemoveSpans = create_action(
     main_param="text",
     class_name="RemoveSpans",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `remove_spans` — cuts the given character ranges out of the text flowing in."""
 

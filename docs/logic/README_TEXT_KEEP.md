@@ -92,7 +92,7 @@ keep_matches("ab", re.compile(r"a*"))                             # -> 'a'     t
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_matches(
     text: str,
     pattern: Pattern,
@@ -155,7 +155,7 @@ remove_lines_matching("a\nb\nc\n", "b")                           # -> 'a\nc\n'
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_lines_matching(
     text: str,
     pattern: Pattern,
@@ -220,7 +220,7 @@ keep_line_range("1\n2\n3\n", 3, 2)           # -> raises: ParamError (TEXT_LINE_
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_line_range(
     text: str,
     start: LineNumber = 1,
@@ -294,7 +294,7 @@ keep_between("a", "a", re.compile("b"), flags=re.I)        # -> raises: ParamErr
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_between(
     text: str,
     start: Pattern,
@@ -344,7 +344,7 @@ Nothing here works line by line, so a marker may span lines.
 ## Errors of this package
 
 These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.org/project/simplibs-exception/);
-the package defines no exceptions of its own. The card's `label` names the offending parameter and
+each card also carries the mark of the library, `SimplibsTextError`. The card's `label` names the offending parameter and
 its `value` is what was given.
 
 | Error name                          | Wraps        | Raised by                                             | Fix                                                                                                 |
@@ -353,7 +353,8 @@ its `value` is what was given.
 | `TEXT_PATTERN_COMPILE_ERROR`        | `ValueError` | `keep_matches`, `keep_lines_matching`, `keep_between` | Check the pattern and the flags; pass plain text as a `str` to search it literally                  |
 | `TEXT_PATTERN_FLAGS_CONFLICT_ERROR` | `ValueError` | `keep_matches`, `keep_lines_matching`, `keep_between` | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=` |
 
-An argument of the wrong type is a `ValidationError` from `@validate_call` and never reaches these.
+An argument of the wrong type is a `ValidationError` from `@validate_call` (also a `SimplibsTextError`) and
+never reaches these.
 
 [▲ Back to top](#-table-of-contents)
 

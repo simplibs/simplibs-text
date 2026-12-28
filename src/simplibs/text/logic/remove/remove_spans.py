@@ -1,12 +1,13 @@
 from collections.abc import Sequence
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import Span
 # Inners
 from ._helpers import cut_spans, normalize_spans
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_spans(
     text: str,
     spans: Sequence[Span],

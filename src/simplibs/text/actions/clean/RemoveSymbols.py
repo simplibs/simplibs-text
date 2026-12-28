@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.clean import remove_symbols
 
 
@@ -8,6 +9,7 @@ RemoveSymbols = create_action(
     main_param="text",
     class_name="RemoveSymbols",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `remove_symbols` — removes symbol characters (currency, math signs, emoji)."""
 

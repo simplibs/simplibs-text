@@ -1,5 +1,6 @@
 from typing import Any
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic.decorate._validations import raise_invalid_template_error
@@ -36,7 +37,7 @@ def test_raise_invalid_template_error_contract(subtests: Any, template: str, cau
             "Use only the fields {number}, {line} and {width}, e.g. '{number:>{width}}: {line}'.",
             "Write a literal brace as '{{' or '}}'.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 

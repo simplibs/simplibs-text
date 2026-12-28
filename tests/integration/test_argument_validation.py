@@ -2,6 +2,7 @@ from typing import Any
 import pytest
 from simplibs.exception import ValidationError
 from simplibs.text import (
+    SimplibsTextError,
     add_line_numbers, cleanup_whitespace, compact, dedent, indent, keep_ascii, keep_between,
     keep_line_range, keep_lines_matching, keep_matches, map_lines, normalize_unicode,
     remove_diacritics, remove_empty_lines, remove_lines_matching, remove_matches,
@@ -51,8 +52,10 @@ FUNCTIONS = {
 @pytest.mark.parametrize("text", [5, None, b"abc", ["a"], 1.5], ids=["int", "None", "bytes", "list", "float"])
 def test_every_function_rejects_a_text_that_is_not_a_str(name: str, text: Any) -> None:
     function, extra = FUNCTIONS[name]
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as caught:
         function(text, *extra)
+
+    assert isinstance(caught.value, SimplibsTextError)
 
 
 BAD_OPTIONS = {
@@ -103,5 +106,7 @@ BAD_OPTIONS = {
 
 @pytest.mark.parametrize("name", sorted(BAD_OPTIONS))
 def test_every_option_rejects_a_value_of_the_wrong_kind(name: str) -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as caught:
         BAD_OPTIONS[name]()
+
+    assert isinstance(caught.value, SimplibsTextError)

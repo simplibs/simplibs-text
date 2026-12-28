@@ -2,10 +2,11 @@ import textwrap
 from simplibs.types import int_positive
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_blank, join_lines, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def wrap(
     text: str,
     width: int_positive = 80,

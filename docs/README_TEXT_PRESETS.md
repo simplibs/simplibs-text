@@ -125,7 +125,8 @@ edges to trim.
 ## Errors of this package
 
 This package raises **no cards of its own** and takes no options: a preset accepts any text. An
-argument that is not a `str` is a `ValidationError` from the action that receives it.
+argument that is not a `str` is a `ValidationError` from the action that receives it, and it carries
+the mark of the library, `SimplibsTextError`.
 
 [▲ Back to top](#-table-of-contents)
 

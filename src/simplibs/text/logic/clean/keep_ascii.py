@@ -1,7 +1,9 @@
 from simplibs.validate import validate_call
+# Outers
+from ...exceptions import SimplibsTextError
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_ascii(text: str) -> str:
     """Keep only the ASCII characters (code points 0 to 127).
 

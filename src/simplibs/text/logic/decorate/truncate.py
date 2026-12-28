@@ -1,12 +1,13 @@
 from simplibs.types import int_positive
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import split_lines
 # Inners
 from ._validations import raise_missing_limit_error
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def truncate(
     text: str,
     *,

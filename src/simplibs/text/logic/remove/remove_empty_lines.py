@@ -1,9 +1,10 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_blank, join_lines, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_empty_lines(text: str) -> str:
     """Remove every line that is empty or holds only whitespace.
 

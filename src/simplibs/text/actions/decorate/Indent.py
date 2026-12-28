@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.decorate import indent
 
 
@@ -8,6 +9,7 @@ Indent = create_action(
     main_param="text",
     class_name="Indent",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `indent` — puts a prefix in front of every non-blank line."""
 

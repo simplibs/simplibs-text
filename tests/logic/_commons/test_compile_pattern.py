@@ -1,6 +1,7 @@
 from typing import Any
 import re
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError, ValidationError
 from simplibs.regex import DIGIT, NAMED_GROUP, Flag, Literal, RegexPattern
@@ -108,7 +109,7 @@ def test_compile_pattern_refuses_flags_with_a_compiled_pattern(subtests: Any, pa
         error_name="TEXT_PATTERN_FLAGS_CONFLICT_ERROR",
         label="flags",
         value=re.IGNORECASE,
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 
@@ -132,7 +133,7 @@ def test_compile_pattern_wraps_a_bad_flag_combination(subtests: Any) -> None:
         exception_type=ParamError,
         error_name="TEXT_PATTERN_COMPILE_ERROR",
         label="pattern",
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 
@@ -147,6 +148,6 @@ def test_compile_pattern_wraps_a_tree_that_renders_an_invalid_pattern(subtests: 
         exception_type=ParamError,
         error_name="TEXT_PATTERN_COMPILE_ERROR",
         label="pattern",
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )

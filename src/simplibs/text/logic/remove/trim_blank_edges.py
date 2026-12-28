@@ -1,9 +1,10 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_blank, join_lines, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def trim_blank_edges(text: str) -> str:
     """Remove blank lines from the start and from the end of a text.
 

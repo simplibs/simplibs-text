@@ -1,4 +1,5 @@
 from typing import Any
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic.decorate._validations import raise_missing_limit_error
@@ -22,7 +23,7 @@ def test_raise_missing_limit_error_contract(subtests: Any) -> None:
             "Pass max_lines=... to limit the number of lines.",
             "Pass max_chars=... to limit the number of characters.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 

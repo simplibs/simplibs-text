@@ -110,7 +110,7 @@ replace_matches("a", "a", lambda m: None)            # -> raises: ParamError (TE
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def replace_matches(
     text: str,
     pattern: Pattern,
@@ -181,7 +181,7 @@ map_lines("a\nb\n", lambda line: None if line == "b" else line)   # -> raises: P
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def map_lines(
     text: str,
     func: Callable[[str], str],
@@ -213,7 +213,7 @@ line stays as an empty line. Line numbers in the error card are counted from 1, 
 ## Errors of this package
 
 These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.org/project/simplibs-exception/);
-the package defines no exceptions of its own. The card's `label` names the offending parameter (for
+each card also carries the mark of the library, `SimplibsTextError`. The card's `label` names the offending parameter (for
 the function it is `result of '<function name>'`) and its `value` is what was given.
 
 | Error name                           | Wraps        | Raised by                      | Fix                                                                                                 |
@@ -222,7 +222,8 @@ the function it is `result of '<function name>'`) and its `value` is what was gi
 | `TEXT_PATTERN_FLAGS_CONFLICT_ERROR`  | `ValueError` | `replace_matches`              | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=` |
 | `TEXT_CALLBACK_RESULT_INVALID_ERROR` | `TypeError`  | `replace_matches`, `map_lines` | Return a `str` on every path of the function, including "nothing to change"                         |
 
-An argument of the wrong type is a `ValidationError` from `@validate_call` and never reaches these.
+An argument of the wrong type is a `ValidationError` from `@validate_call` (also a `SimplibsTextError`) and
+never reaches these.
 
 [▲ Back to top](#-table-of-contents)
 

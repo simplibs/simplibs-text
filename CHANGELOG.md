@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.0] - 2026-12-28
+
+### ✨ Added
+
+* `SimplibsTextError` — the mark of the library, exported from `simplibs.text`: `except SimplibsTextError` catches every error the library raises for a wrong call.
+
+### 🔄 Changed
+
+* Every error card, every refused argument of a function and every refused option or input of an action is now also a `SimplibsTextError`; the classes and `error_name`s that could be caught before still can.
+* A missing or extra argument (`TypeError` of Python), an error raised inside a function of yours and an error of `simplibs-regex` for a lazy `RegexPattern` do not carry the mark.
+* Minimum versions: `simplibs-exception` 1.5.1, `simplibs-validate` 1.3.1, `simplibs-actions` 1.2.0, `simplibs-types` 1.1.0.
+
+### 📋 Improved
+
+* The README, the helper READMEs and their code excerpts describe the mark.
+
+---
+
 ## [1.0.0] - 2026-12-24
 
 First stable release.

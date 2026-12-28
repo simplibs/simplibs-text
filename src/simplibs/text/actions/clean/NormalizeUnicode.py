@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.clean import normalize_unicode
 
 
@@ -8,6 +9,7 @@ NormalizeUnicode = create_action(
     main_param="text",
     class_name="NormalizeUnicode",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `normalize_unicode` — writes the text in one Unicode normalization form."""
 

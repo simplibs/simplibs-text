@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.keep import keep_line_range
 
 
@@ -8,6 +9,7 @@ KeepLineRange = create_action(
     main_param="text",
     class_name="KeepLineRange",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `keep_line_range` — keeps the lines from `start` to `end`."""
 

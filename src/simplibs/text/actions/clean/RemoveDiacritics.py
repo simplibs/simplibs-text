@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.clean import remove_diacritics
 
 
@@ -8,6 +9,7 @@ RemoveDiacritics = create_action(
     main_param="text",
     class_name="RemoveDiacritics",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `remove_diacritics` — removes accents and other combining marks from letters."""
 

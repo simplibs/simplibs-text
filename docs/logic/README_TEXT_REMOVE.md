@@ -127,7 +127,7 @@ remove_spans(source, [(start, end)])                       # -> 'def f():\n    r
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_spans(
     text: str,
     spans: Sequence[Span],
@@ -199,7 +199,7 @@ remove_matches("print('a # b')  # c\n", re.compile(r"#.*")) # -> "print('a \n"  
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_matches(
     text: str,
     pattern: Pattern,
@@ -263,7 +263,7 @@ remove_lines_matching("a\nb\n", "a")                                  # -> 'b\n'
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_lines_matching(
     text: str,
     pattern: Pattern,
@@ -317,7 +317,7 @@ remove_empty_lines(" \n\n")              # -> ''
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_empty_lines(text: str) -> str:
     # 1. Keep the lines that have something on them
     lines, has_end = split_lines(text)
@@ -361,7 +361,7 @@ strip_trailing_spaces("a\u00a0\nb\x0c")        # -> 'a\xa0\nb\x0c'  only spaces 
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def strip_trailing_spaces(text: str) -> str:
     # 1. Strip each line; only spaces and tabs, so other characters stay as they are
     lines, has_end = split_lines(text)
@@ -410,7 +410,7 @@ squeeze_blank_lines("a\n   \n\nb\n")             # -> 'a\n   \nb\n'  the first l
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def squeeze_blank_lines(
     text: str,
     max_consecutive: int_non_negative = 1,
@@ -464,7 +464,7 @@ trim_blank_edges("\n\n")                 # -> ''
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def trim_blank_edges(text: str) -> str:
     # 1. Find the first and the last line with something on it
     lines, has_end = split_lines(text)
@@ -514,7 +514,7 @@ dedent("\ta\n    b\n")                       # -> '\ta\n    b\n'             a t
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def dedent(text: str) -> str:
     # 1. The indentation of every line that has something on it
     lines, _ = split_lines(text)
@@ -538,7 +538,7 @@ so `dedent` calls it only when the other lines really share an indentation.
 ## Errors of this package
 
 These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.org/project/simplibs-exception/);
-the package defines no exceptions of its own. The card's `label` names the offending parameter and
+each card also carries the mark of the library, `SimplibsTextError`. The card's `label` names the offending parameter and
 its `value` is what was given.
 
 | Error name                          | Wraps        | Raised by                                 | Fix                                                                                                 |
@@ -547,7 +547,8 @@ its `value` is what was given.
 | `TEXT_PATTERN_COMPILE_ERROR`        | `ValueError` | `remove_matches`, `remove_lines_matching` | Check the pattern and the flags; pass plain text as a `str` to search it literally                  |
 | `TEXT_PATTERN_FLAGS_CONFLICT_ERROR` | `ValueError` | `remove_matches`, `remove_lines_matching` | Put the flags into `re.compile(...)` or `RegexPattern(tree, flags=...)` instead of passing `flags=` |
 
-An argument of the wrong type is a `ValidationError` from `@validate_call` and never reaches these.
+An argument of the wrong type is a `ValidationError` from `@validate_call` (also a `SimplibsTextError`) and
+never reaches these.
 
 [▲ Back to top](#-table-of-contents)
 

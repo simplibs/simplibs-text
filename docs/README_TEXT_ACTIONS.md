@@ -39,6 +39,9 @@ action("a # TODO\nb\n")                       # main input -> 'a \nb\n'
   wrong type or value is a `ValidationError` at construction (`KeepLineRange(start=0)`). A *missing
   required* option is a plain `TypeError` (`RemoveMatches()`).
 * **The main input is validated** when the action is called.
+* **One `except` for all of it.** The refusal of an option or of the main input carries the mark of
+  the library, `SimplibsTextError`, and so do the cards of the functions. A missing required option is
+  the exception: Python's `TypeError` has no mark.
 * **Errors raised by the function surface unchanged** — an action adds no layer of its own
   (`TEXT_PATTERN_FLAGS_CONFLICT_ERROR`, `TEXT_TRUNCATE_LIMIT_MISSING_ERROR`, ...).
 * **No action logs** (`use_logging=False`): a log record would carry the processed text. Logging is
@@ -147,6 +150,7 @@ RemoveSpans = create_action(
     main_param="text",
     class_name="RemoveSpans",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -186,6 +190,7 @@ RemoveMatches = create_action(
     main_param="text",
     class_name="RemoveMatches",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -223,6 +228,7 @@ RemoveLinesMatching = create_action(
     main_param="text",
     class_name="RemoveLinesMatching",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -257,6 +263,7 @@ RemoveEmptyLines = create_action(
     main_param="text",
     class_name="RemoveEmptyLines",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -291,6 +298,7 @@ StripTrailingSpaces = create_action(
     main_param="text",
     class_name="StripTrailingSpaces",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -328,6 +336,7 @@ SqueezeBlankLines = create_action(
     main_param="text",
     class_name="SqueezeBlankLines",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -362,6 +371,7 @@ TrimBlankEdges = create_action(
     main_param="text",
     class_name="TrimBlankEdges",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -396,6 +406,7 @@ Dedent = create_action(
     main_param="text",
     class_name="Dedent",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -438,6 +449,7 @@ KeepMatches = create_action(
     main_param="text",
     class_name="KeepMatches",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -475,6 +487,7 @@ KeepLinesMatching = create_action(
     main_param="text",
     class_name="KeepLinesMatching",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -515,6 +528,7 @@ KeepLineRange = create_action(
     main_param="text",
     class_name="KeepLineRange",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -555,6 +569,7 @@ KeepBetween = create_action(
     main_param="text",
     class_name="KeepBetween",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -601,6 +616,7 @@ ReplaceMatches = create_action(
     main_param="text",
     class_name="ReplaceMatches",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -639,6 +655,7 @@ MapLines = create_action(
     main_param="text",
     class_name="MapLines",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -681,6 +698,7 @@ AddLineNumbers = create_action(
     main_param="text",
     class_name="AddLineNumbers",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -718,6 +736,7 @@ Indent = create_action(
     main_param="text",
     class_name="Indent",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -758,6 +777,7 @@ Truncate = create_action(
     main_param="text",
     class_name="Truncate",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -795,6 +815,7 @@ Wrap = create_action(
     main_param="text",
     class_name="Wrap",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -836,6 +857,7 @@ NormalizeUnicode = create_action(
     main_param="text",
     class_name="NormalizeUnicode",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -870,6 +892,7 @@ RemoveDiacritics = create_action(
     main_param="text",
     class_name="RemoveDiacritics",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -904,6 +927,7 @@ KeepAscii = create_action(
     main_param="text",
     class_name="KeepAscii",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -938,6 +962,7 @@ RemovePunctuation = create_action(
     main_param="text",
     class_name="RemovePunctuation",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -974,6 +999,7 @@ ReplacePunctuation = create_action(
     main_param="text",
     class_name="ReplacePunctuation",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1008,6 +1034,7 @@ RemoveSymbols = create_action(
     main_param="text",
     class_name="RemoveSymbols",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1044,6 +1071,7 @@ RemoveNonAlphanumeric = create_action(
     main_param="text",
     class_name="RemoveNonAlphanumeric",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1084,6 +1112,7 @@ SplitWords = create_action(
     main_param="text",
     class_name="SplitWords",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1118,6 +1147,7 @@ ToSnakeCase = create_action(
     main_param="text",
     class_name="ToSnakeCase",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1152,6 +1182,7 @@ ToKebabCase = create_action(
     main_param="text",
     class_name="ToKebabCase",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1186,6 +1217,7 @@ ToCamelCase = create_action(
     main_param="text",
     class_name="ToCamelCase",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 
@@ -1220,6 +1252,7 @@ ToPascalCase = create_action(
     main_param="text",
     class_name="ToPascalCase",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 ```
 

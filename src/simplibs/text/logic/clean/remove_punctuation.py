@@ -1,9 +1,11 @@
 from simplibs.validate import validate_call
+# Outers
+from ...exceptions import SimplibsTextError
 # Inners
 from ._helpers import has_category
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_punctuation(text: str) -> str:
     """Remove punctuation characters (`. , ! ? - _ ( ) " « »` and the like).
 

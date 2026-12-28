@@ -1,9 +1,11 @@
 from simplibs.validate import validate_call
+# Outers
+from ...exceptions import SimplibsTextError
 # Inners
 from ._helpers import convert_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def to_kebab_case(text: str) -> str:
     """Write every line of a text in `kebab-case`.
 

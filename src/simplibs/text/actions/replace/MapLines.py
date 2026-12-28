@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.replace import map_lines
 
 
@@ -8,6 +9,7 @@ MapLines = create_action(
     main_param="text",
     class_name="MapLines",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `map_lines` — applies a function to every line."""
 

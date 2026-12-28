@@ -1,5 +1,6 @@
 from typing import Any
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic.keep._validations import raise_invalid_line_range_error
@@ -27,7 +28,7 @@ def test_raise_invalid_line_range_error_contract(subtests: Any, start: int, end:
             "Swap the values if they were passed the other way round.",
             "Use end=None to keep everything from the start line on.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 

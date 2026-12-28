@@ -1,12 +1,13 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import Pattern
 from .._commons import compile_pattern
 # Inners
 from ._helpers import cut_spans, normalize_spans
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_matches(
     text: str,
     pattern: Pattern,

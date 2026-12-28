@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.clean import replace_punctuation
 
 
@@ -8,6 +9,7 @@ ReplacePunctuation = create_action(
     main_param="text",
     class_name="ReplacePunctuation",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `replace_punctuation` — replaces every punctuation character with a text."""
 

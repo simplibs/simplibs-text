@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.keep import keep_matches
 
 
@@ -8,6 +9,7 @@ KeepMatches = create_action(
     main_param="text",
     class_name="KeepMatches",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `keep_matches` — keeps only the matches of a pattern, joined with a separator."""
 

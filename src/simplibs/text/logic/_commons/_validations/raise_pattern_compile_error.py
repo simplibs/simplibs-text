@@ -1,6 +1,8 @@
 import re
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_pattern_compile_error(
@@ -28,7 +30,7 @@ def raise_pattern_compile_error(
             "Check the pattern and the flags (e.g. re.LOCALE cannot be used with a str pattern).",
             "Pass plain text as a str: it is searched for literally, so nothing needs escaping.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
     )
 
 

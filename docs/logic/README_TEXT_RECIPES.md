@@ -77,7 +77,7 @@ cleanup_whitespace("a\nb\n")                          # -> 'a\nb\n'           al
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def cleanup_whitespace(text: str) -> str:
     # 1. Line ends first, so a line of spaces counts as a blank line in the next step
     cleaned = strip_trailing_spaces(text)
@@ -121,7 +121,7 @@ compact("a\nb\n")                                     # -> 'a\nb\n'           al
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def compact(text: str) -> str:
     # 1. Line ends
     compacted = strip_trailing_spaces(text)
@@ -141,8 +141,8 @@ edges to trim. The same chain exists as the preset `COMPACT`:
 ## Errors of this package
 
 This package raises **no cards of its own**: both recipes accept any text, so there is no invalid
-value to report. An argument of the wrong type is a `ValidationError` from `@validate_call` and never
-reaches the body.
+value to report. An argument of the wrong type is a `ValidationError` from `@validate_call` (also a
+`SimplibsTextError`) and never reaches the body.
 
 [▲ Back to top](#-table-of-contents)
 

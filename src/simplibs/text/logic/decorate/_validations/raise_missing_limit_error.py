@@ -1,5 +1,7 @@
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_missing_limit_error() -> NoReturn:
@@ -19,7 +21,7 @@ def raise_missing_limit_error() -> NoReturn:
             "Pass max_lines=... to limit the number of lines.",
             "Pass max_chars=... to limit the number of characters.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
     )
 
 

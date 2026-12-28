@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.remove import remove_empty_lines
 
 
@@ -8,6 +9,7 @@ RemoveEmptyLines = create_action(
     main_param="text",
     class_name="RemoveEmptyLines",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `remove_empty_lines` — removes blank lines."""
 

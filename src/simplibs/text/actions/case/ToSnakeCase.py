@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.case import to_snake_case
 
 
@@ -8,6 +9,7 @@ ToSnakeCase = create_action(
     main_param="text",
     class_name="ToSnakeCase",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `to_snake_case` — writes every line in `snake_case`."""
 

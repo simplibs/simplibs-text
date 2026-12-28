@@ -1,9 +1,10 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import join_lines, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def strip_trailing_spaces(text: str) -> str:
     """Remove spaces and tabs from the end of every line.
 

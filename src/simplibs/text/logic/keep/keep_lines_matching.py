@@ -1,10 +1,11 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import Pattern
 from .._commons import compile_pattern, join_lines, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_lines_matching(
     text: str,
     pattern: Pattern,

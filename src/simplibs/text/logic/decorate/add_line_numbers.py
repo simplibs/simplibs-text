@@ -1,12 +1,13 @@
 from simplibs.types import int_non_negative, int_positive
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import join_lines, split_lines
 # Inners
 from ._validations import raise_invalid_template_error
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def add_line_numbers(
     text: str,
     *,

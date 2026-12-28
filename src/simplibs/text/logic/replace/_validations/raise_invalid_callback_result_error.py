@@ -1,6 +1,8 @@
 from collections.abc import Callable
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_invalid_callback_result_error(
@@ -33,7 +35,7 @@ def raise_invalid_callback_result_error(
             "Return a str on every path of the function, including the 'nothing to change' one.",
             "A function without a return statement returns None.",
         ),
-        exception=TypeError,
+        exception=(SimplibsTextError, TypeError),
     )
 
 

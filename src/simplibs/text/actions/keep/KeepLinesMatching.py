@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.keep import keep_lines_matching
 
 
@@ -8,6 +9,7 @@ KeepLinesMatching = create_action(
     main_param="text",
     class_name="KeepLinesMatching",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `keep_lines_matching` — keeps only the lines that contain a match."""
 

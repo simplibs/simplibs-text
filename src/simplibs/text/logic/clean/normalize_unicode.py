@@ -1,10 +1,11 @@
 import unicodedata
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import UnicodeForm
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def normalize_unicode(
     text: str,
     form: UnicodeForm = "NFC",

@@ -1,6 +1,7 @@
 from typing import Any
 import re
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic._commons._validations import raise_pattern_compile_error
@@ -36,7 +37,7 @@ def test_raise_pattern_compile_error_contract(subtests: Any, source: str, caught
             "Check the pattern and the flags (e.g. re.LOCALE cannot be used with a str pattern).",
             "Pass plain text as a str: it is searched for literally, so nothing needs escaping.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 

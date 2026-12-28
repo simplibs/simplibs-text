@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.decorate import wrap
 
 
@@ -8,6 +9,7 @@ Wrap = create_action(
     main_param="text",
     class_name="Wrap",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `wrap` — wraps lines that are longer than a width, keeping indentation."""
 

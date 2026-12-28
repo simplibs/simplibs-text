@@ -1,10 +1,11 @@
 from simplibs.types import int_non_negative
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_blank, join_lines, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def indent(
     text: str,
     prefix: str | int_non_negative = "    ",

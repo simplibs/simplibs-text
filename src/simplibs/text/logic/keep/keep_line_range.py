@@ -1,12 +1,13 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import LineNumber
 from .._commons import join_lines, split_lines
 # Inners
 from ._validations import raise_invalid_line_range_error
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_line_range(
     text: str,
     start: LineNumber = 1,

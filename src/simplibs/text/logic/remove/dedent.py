@@ -2,10 +2,11 @@ import os
 import textwrap
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_blank, split_lines
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def dedent(text: str) -> str:
     """Remove the indentation that every non-blank line has in common.
 

@@ -1,5 +1,6 @@
 from typing import Any
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic.remove._validations import raise_invalid_span_error
@@ -36,7 +37,7 @@ def test_raise_invalid_span_error_contract(subtests: Any, span: tuple, index: in
             "Make sure the spans were measured on exactly this text.",
             "If the text was changed after measuring (e.g. stripped), measure again.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
         verbose=False,
     )
 

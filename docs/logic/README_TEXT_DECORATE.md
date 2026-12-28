@@ -94,7 +94,7 @@ add_line_numbers("a", template="{x}")                  # -> raises: ParamError (
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def add_line_numbers(
     text: str,
     *,
@@ -161,7 +161,7 @@ dedent(indent("def f():\n    x\n\n    y\n"))   # -> 'def f():\n    x\n\n    y\n'
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def indent(
     text: str,
     prefix: str | int_non_negative = "    ",
@@ -231,7 +231,7 @@ truncate("a long text")                                # -> raises: ParamError (
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def truncate(
     text: str,
     *,
@@ -311,7 +311,7 @@ wrap("a very long first line here\n\nsecond\n", 10)    # -> 'a very\nlong first\
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def wrap(
     text: str,
     width: int_positive = 80,
@@ -360,7 +360,7 @@ split `kebab-case-name` at its hyphens by default, which in code and identifiers
 ## Errors of this package
 
 These functions raise `ParamError` cards of [`simplibs-exception`](https://pypi.org/project/simplibs-exception/);
-the package defines no exceptions of its own. The card's `label` names the offending parameter and
+each card also carries the mark of the library, `SimplibsTextError`. The card's `label` names the offending parameter and
 its `value` is what was given.
 
 | Error name                          | Wraps        | Raised by          | Fix                                                                                                                    |
@@ -369,7 +369,8 @@ its `value` is what was given.
 | `TEXT_TRUNCATE_LIMIT_MISSING_ERROR` | `ValueError` | `truncate`         | Pass `max_lines=...`, `max_chars=...`, or both                                                                         |
 
 `indent` and `wrap` define no errors of their own. An argument of the wrong type — a zero `width`, a
-negative `max_lines` — is a `ValidationError` from `@validate_call` and never reaches these.
+negative `max_lines` — is a `ValidationError` from `@validate_call` (also a `SimplibsTextError`) and
+never reaches these.
 
 [▲ Back to top](#-table-of-contents)
 

@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.remove import remove_matches
 
 
@@ -8,6 +9,7 @@ RemoveMatches = create_action(
     main_param="text",
     class_name="RemoveMatches",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `remove_matches` — removes every match of a pattern from the text flowing in."""
 

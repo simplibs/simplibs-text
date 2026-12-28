@@ -14,7 +14,7 @@ PACKAGE = Path(package.__file__).parent
 TESTS = Path(__file__).parent
 
 # Every layer looks only at the layers before it (to the left).
-LAYERS: list[str] = ["annotations", "logic", "actions", "presets"]
+LAYERS: list[str] = ["exceptions", "annotations", "logic", "actions", "presets"]
 
 # A circle that cannot be cut (code guide 4.5) lets one file import from a higher layer. Each exception names the file, the
 # layer it imports from and the reason (the same as in the comment of the local import and in its notes). An exception that

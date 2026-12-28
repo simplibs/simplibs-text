@@ -109,7 +109,7 @@ normalize_unicode("abc")                      # -> 'abc'       the very same tex
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def normalize_unicode(
     text: str,
     form: UnicodeForm = "NFC",
@@ -157,7 +157,7 @@ remove_diacritics("\u0958")                    # -> '\u0958'     a letter that o
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_diacritics(text: str) -> str:
     # 1. Plain ASCII has no accents
     if text.isascii():
@@ -235,7 +235,7 @@ keep_ascii("plain text")                       # -> 'plain text'  the very same 
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_ascii(text: str) -> str:
     # 1. A plain ASCII text needs no work
     if text.isascii():
@@ -277,7 +277,7 @@ remove_punctuation("a+b=c $5 ~x")                      # -> 'a+b=c $5 ~x'    + =
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_punctuation(text: str) -> str:
     # 1. Unicode category P — the whole family, in every script
     result = "".join(char for char in text if not has_category(char, "P"))
@@ -320,7 +320,7 @@ replace_punctuation("a-b", "\\1")              # -> 'a\\1b'                   li
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def replace_punctuation(
     text: str,
     replacement: str = " ",
@@ -366,7 +366,7 @@ remove_symbols("a\U0001F468\u200d\U0001F469\u200d\U0001F467b")   # -> 'a\u200d\u
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_symbols(text: str) -> str:
     # 1. Unicode category S — math, currency, modifier and other symbols
     result = "".join(char for char in text if not has_category(char, "S"))
@@ -416,7 +416,7 @@ remove_non_alphanumeric("\u0301a")                               # -> 'a'       
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_non_alphanumeric(
     text: str,
     *,
@@ -457,7 +457,8 @@ letter that is removed. A mark with nothing before it goes.
 
 This package raises **no cards of its own**: every function accepts any text, so there is no
 invalid value to report. An argument of the wrong type — or a `form` that is not one of the four
-Unicode forms — is a `ValidationError` from `@validate_call` and never reaches the body.
+Unicode forms — is a `ValidationError` from `@validate_call` (also a `SimplibsTextError`)
+and never reaches the body.
 
 [▲ Back to top](#-table-of-contents)
 

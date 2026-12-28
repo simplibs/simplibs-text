@@ -123,7 +123,7 @@ split_words("--")                   # -> []
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def split_words(text: str) -> list[str]:
     # 1. The walk itself is a helper, shared with the case conversions
     return extract_words(text)
@@ -201,7 +201,7 @@ to_snake_case("a\n\n---\nb\n")                             # -> 'a\n\n---\nb\n' 
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def to_snake_case(text: str) -> str:
     # 1. Words in lowercase, joined into one name per line
     return convert_lines(text, lambda words: "_".join(word.lower() for word in words))
@@ -234,7 +234,7 @@ to_kebab_case("MyVarName\nmy_var_name")    # -> 'my-var-name\nmy-var-name'    tw
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def to_kebab_case(text: str) -> str:
     # 1. Words in lowercase, joined into one name per line
     return convert_lines(text, lambda words: "-".join(word.lower() for word in words))
@@ -276,7 +276,7 @@ def _join_camel(words: list[str]) -> str:
     return first.lower() + "".join(word[:1].upper() + word[1:].lower() for word in rest)
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def to_camel_case(text: str) -> str:
     # 1. One name per line
     return convert_lines(text, _join_camel)
@@ -312,7 +312,7 @@ to_pascal_case("a b")                      # -> 'AB'                see "one-let
 **Under the hood:**
 
 ```python
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def to_pascal_case(text: str) -> str:
     # 1. Every word with a capital first letter, joined without a separator
     return convert_lines(text, lambda words: "".join(word[:1].upper() + word[1:].lower() for word in words))
@@ -359,7 +359,7 @@ def convert_lines(
 
 This package raises **no cards of its own**: every function accepts any text, so there is no
 invalid value to report. An argument of the wrong type is a `ValidationError` from `@validate_call`
-and never reaches the body.
+(also a `SimplibsTextError`) and never reaches the body.
 
 [▲ Back to top](#-table-of-contents)
 

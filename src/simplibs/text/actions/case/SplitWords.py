@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.case import split_words
 
 
@@ -8,6 +9,7 @@ SplitWords = create_action(
     main_param="text",
     class_name="SplitWords",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `split_words` — splits the text into its words (a `list[str]`)."""
 

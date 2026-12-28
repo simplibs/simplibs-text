@@ -2,13 +2,14 @@ import re
 from simplibs.types import int_non_negative
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import Pattern, Replacement
 from .._commons import compile_pattern
 # Inners
 from ._validations import raise_invalid_callback_result_error
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def replace_matches(
     text: str,
     pattern: Pattern,

@@ -1,10 +1,11 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ...annotations import Pattern
 from .._commons import compile_pattern
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def keep_between(
     text: str,
     start: Pattern,

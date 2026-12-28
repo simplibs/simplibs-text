@@ -1,9 +1,10 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ..remove import squeeze_blank_lines, strip_trailing_spaces, trim_blank_edges
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def cleanup_whitespace(text: str) -> str:
     """Tidy the whitespace of a text without removing its structure.
 

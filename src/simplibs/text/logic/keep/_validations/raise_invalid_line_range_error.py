@@ -1,5 +1,7 @@
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_invalid_line_range_error(
@@ -27,7 +29,7 @@ def raise_invalid_line_range_error(
             "Swap the values if they were passed the other way round.",
             "Use end=None to keep everything from the start line on.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
     )
 
 

@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.replace import replace_matches
 
 
@@ -8,6 +9,7 @@ ReplaceMatches = create_action(
     main_param="text",
     class_name="ReplaceMatches",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `replace_matches` — replaces the matches of a pattern by a text or by a function's result."""
 

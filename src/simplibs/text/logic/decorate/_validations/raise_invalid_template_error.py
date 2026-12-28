@@ -1,5 +1,7 @@
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_invalid_template_error(
@@ -27,7 +29,7 @@ def raise_invalid_template_error(
             "Use only the fields {number}, {line} and {width}, e.g. '{number:>{width}}: {line}'.",
             "Write a literal brace as '{{' or '}}'.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
     )
 
 

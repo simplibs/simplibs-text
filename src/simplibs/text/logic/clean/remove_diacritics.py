@@ -1,12 +1,13 @@
 import unicodedata
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_mark
 # Inners
 from ._helpers import is_diacritic_mark, is_latin_or_greek_letter
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_diacritics(text: str) -> str:
     """Remove accents and other diacritical marks from Latin and Greek letters (`č` -> `c`, `é` -> `e`).
 

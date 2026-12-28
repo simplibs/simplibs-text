@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.decorate import truncate
 
 
@@ -8,6 +9,7 @@ Truncate = create_action(
     main_param="text",
     class_name="Truncate",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `truncate` — shortens the text to a number of lines and / or characters and says so."""
 

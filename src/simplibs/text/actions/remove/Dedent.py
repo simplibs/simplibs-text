@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.remove import dedent
 
 
@@ -8,6 +9,7 @@ Dedent = create_action(
     main_param="text",
     class_name="Dedent",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `dedent` — removes the indentation common to all non-blank lines."""
 

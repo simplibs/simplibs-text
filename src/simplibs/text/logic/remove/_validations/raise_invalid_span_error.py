@@ -1,5 +1,7 @@
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_invalid_span_error(
@@ -29,7 +31,7 @@ def raise_invalid_span_error(
             "Make sure the spans were measured on exactly this text.",
             "If the text was changed after measuring (e.g. stripped), measure again.",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
     )
 
 

@@ -1,4 +1,6 @@
 from simplibs.validate import validate_call
+# Outers
+from ...exceptions import SimplibsTextError
 # Inners
 from ._helpers import convert_lines
 
@@ -11,7 +13,7 @@ def _join_camel(words: list[str]) -> str:
     return first.lower() + "".join(word[:1].upper() + word[1:].lower() for word in rest)
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def to_camel_case(text: str) -> str:
     """Write every line of a text in `camelCase`.
 

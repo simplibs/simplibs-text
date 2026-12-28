@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.clean import keep_ascii
 
 
@@ -8,6 +9,7 @@ KeepAscii = create_action(
     main_param="text",
     class_name="KeepAscii",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `keep_ascii` — keeps only the ASCII characters."""
 

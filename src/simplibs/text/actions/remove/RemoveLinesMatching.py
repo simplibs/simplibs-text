@@ -1,5 +1,6 @@
 from simplibs.actions import create_action
 # Outers
+from ...exceptions import SimplibsTextError
 from ...logic.remove import remove_lines_matching
 
 
@@ -8,6 +9,7 @@ RemoveLinesMatching = create_action(
     main_param="text",
     class_name="RemoveLinesMatching",
     use_logging=False,
+    exception=SimplibsTextError,
 )
 """Action wrapping `remove_lines_matching` — removes the lines that contain a match."""
 

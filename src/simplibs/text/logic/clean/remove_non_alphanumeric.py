@@ -1,9 +1,10 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import is_mark
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def remove_non_alphanumeric(
     text: str,
     *,

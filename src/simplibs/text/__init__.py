@@ -44,6 +44,8 @@ from .logic.replace import (
     map_lines,
     replace_matches,
 )
+from .exceptions import SimplibsTextError
+
 from .annotations import (
     LineNumber,
     Pattern,
@@ -98,6 +100,9 @@ __all__ = [
     "Replacement",
     "Span",
     "UnicodeForm",
+
+    # exceptions — the mark of the library
+    "SimplibsTextError",
 ]
 
 
@@ -110,7 +115,8 @@ decorate, clean and convert between naming styles — as plain functions
 (`str -> str`) and as pipeline `Action`s.
 
 ## What the Root Exports
-Every function of the `logic/` sub-packages and the public annotations:
+Every function of the `logic/` sub-packages, the public annotations and the mark
+of the library, `SimplibsTextError`:
 
     from simplibs.text import remove_matches, keep_line_range, to_snake_case, Pattern
 
@@ -132,6 +138,10 @@ the caller's own signatures, always used with the functions.
 ## Text Is Literal by Default
 A `str` pattern and a `str` replacement mean exactly themselves. Regex enters
 through `re.compile(...)`, a `Regex` tree or a `RegexPattern` from `simplibs-regex`.
+
+## One `except` for the Whole Library
+`SimplibsTextError` is carried by every card, every `@validate_call` and every
+`create_action` of the library. See its file for what it does not catch.
 
 ## `__all__`
 Defined here and in the domain folders (`actions`, `presets`) only; the
@@ -178,7 +188,9 @@ sub-packages below export by plain imports.
 | `Replacement`             | Type Alias     | A literal `str`, or a function from a `re.Match` to a `str`. |
 | `Span`                    | Type Alias     | A range of characters `(start, end)`, half-open. |
 | `UnicodeForm`             | Literal        | One of the four Unicode normalization forms. |
+| `SimplibsTextError`       | Exception      | Marks every exception raised by the library. |
 | `annotations`             | Folder         | The types above, one per file. |
+| `exceptions`              | Folder         | The mark of the library. |
 | `logic`                   | Folder         | The functions, grouped by domain. |
 | `actions`                 | Domain Folder  | The functions as pipeline actions; imported on its own. |
 | `presets`                 | Domain Folder  | Ready-made chains of actions; imported on its own. |

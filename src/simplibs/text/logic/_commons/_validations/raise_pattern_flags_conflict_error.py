@@ -1,6 +1,8 @@
 import re
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsTextError
 
 
 def raise_pattern_flags_conflict_error(
@@ -28,7 +30,7 @@ def raise_pattern_flags_conflict_error(
             "Put the flags into the pattern: re.compile(source, flags) or RegexPattern(tree, flags=...).",
             "Or pass the pattern as a str or a Regex tree and keep flags=...",
         ),
-        exception=ValueError,
+        exception=(SimplibsTextError, ValueError),
     )
 
 

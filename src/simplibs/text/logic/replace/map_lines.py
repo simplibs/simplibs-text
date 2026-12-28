@@ -1,12 +1,13 @@
 from collections.abc import Callable
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from .._commons import join_lines, split_lines
 # Inners
 from ._validations import raise_invalid_callback_result_error
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def map_lines(
     text: str,
     func: Callable[[str], str],

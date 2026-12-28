@@ -1,9 +1,10 @@
 from simplibs.validate import validate_call
 # Outers
+from ...exceptions import SimplibsTextError
 from ..remove import remove_empty_lines, strip_trailing_spaces
 
 
-@validate_call
+@validate_call(exception=SimplibsTextError)
 def compact(text: str) -> str:
     """Make a text as short as whitespace allows: no trailing spaces, no blank lines.
 

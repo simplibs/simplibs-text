@@ -1,5 +1,6 @@
 from typing import Any
 import pytest
+from simplibs.text import SimplibsTextError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.exception import ParamError
 from simplibs.text.logic.replace._validations import raise_invalid_callback_result_error
@@ -61,7 +62,7 @@ def test_raise_invalid_callback_result_error_contract(
             "Return a str on every path of the function, including the 'nothing to change' one.",
             "A function without a return statement returns None.",
         ),
-        exception=TypeError,
+        exception=(SimplibsTextError, TypeError),
         verbose=False,
     )
 
